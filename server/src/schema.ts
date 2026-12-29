@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { escapeIdentifier, type Pool } from 'pg'
 
-const tables = ['users','families','family_members','persons','relations','operation_logs','request_records']
+const tables = ['users','sessions','families','family_members','persons','relations','operation_logs','request_records']
 
 export type Migration = { version: string; checksum: string; sql: string }
 type Applied = Pick<Migration, 'version' | 'checksum'>
@@ -53,7 +53,7 @@ export async function migrate(pool: Pool, migrations: Migration[], apiUser: stri
       await db.query('INSERT INTO public.schema_migrations (version, checksum) VALUES ($1, $2)',
         [step.version, step.checksum])
     }
-    // The runtime can check the ledger. No family data permissions in 4.1.
+    // Data privileges are granted separately in each migration.
     await db.query('GRANT SELECT ON public.schema_migrations TO ' + escapeIdentifier(apiUser))
     await db.query('COMMIT')
     return todo.map(step => step.version)

@@ -1,14 +1,15 @@
 import { Pool } from 'pg'
-import { createApp } from './app.js'
+import { buildApi } from './api.js'
+import { wechat } from './wechat.js'
 import { connectionOptions, listenOptions } from './config.js'
-import { readMigrations, ready } from './schema.js'
+import { readMigrations } from './schema.js'
 
 async function start() {
   const address = listenOptions(process.env)
   const migrations = readMigrations()
   const pool = new Pool(connectionOptions(process.env, 'api'))
   pool.on('error', () => console.warn('Database connection lost'))
-  const app = createApp(() => ready(pool, migrations))
+  const app = buildApi(pool, migrations, wechat(process.env))
   app.addHook('onClose', async () => pool.end())
   try {
     const url = await app.listen(address)
@@ -25,6 +26,6 @@ async function start() {
 }
 
 start().catch(() => {
-  console.error('API failed to start. Check port, database settings and migration files.')
+  console.error('API failed to start. Check port, WeChat and database settings and migration files.')
   process.exitCode = 1
 })

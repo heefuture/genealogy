@@ -9,6 +9,7 @@ import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Pool } from 'pg'
 import { createApp } from '../src/app.js'
+import { journey } from './journey.js'
 import { migrate, ready, readMigrations } from '../src/schema.js'
 
 async function availablePort() {
@@ -99,6 +100,8 @@ test('PostgreSQL 空库、事务迁移、只读 API 与同谱约束', { timeout:
     })
     assert.match(output,/Database is current/)
     assert.equal((await admin.query('SELECT id FROM persons')).rowCount,3)
+
+    await journey(t,admin,runtime)
 
     const bad = {version:'999_failure.sql',checksum:'test',sql:'CREATE TABLE public.rollback_check (id int); SELECT 1/0'}
     await assert.rejects(migrate(admin,[...migrations,bad],'genealogy_api'),{code:'22012'})

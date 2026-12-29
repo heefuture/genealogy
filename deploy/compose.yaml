@@ -57,6 +57,8 @@ services:
     environment:
       <<: *pg
       PGPASSWORD: ${API_PASSWORD:?generate deploy/.env first}
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
       HOST: 0.0.0.0
       PORT: "3000"
     ports:

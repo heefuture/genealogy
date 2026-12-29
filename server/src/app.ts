@@ -1,4 +1,5 @@
 import Fastify from 'fastify'
+import { ApiError } from './errors.js'
 
 export function createApp(checkDatabase: () => Promise<boolean>) {
   const app = Fastify({logger:false, bodyLimit: 16384, requestTimeout: 10000})
@@ -18,6 +19,15 @@ export function createApp(checkDatabase: () => Promise<boolean>) {
     return response('ready')
   })
   app.setNotFoundHandler((_request, reply) => reply.code(404).send(response('not_found')))
-  app.setErrorHandler((_error, _request, reply) => reply.code(500).send(response('error')))
+  app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof ApiError) {
+      return reply.code(error.statusCode).send({code:error.code, message:error.message})
+    }
+    const status = (error as {statusCode?:number}).statusCode
+    if (status === 400 || status === 413 || status === 415) {
+      return reply.code(status).send({code:'INVALID_REQUEST',message:'请求格式或大小不符合要求'})
+    }
+    return reply.code(500).send({code:'SERVER_ERROR',message:'服务暂不可用，请稍后重试'})
+  })
   return app
 }
