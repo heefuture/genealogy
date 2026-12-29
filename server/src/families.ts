@@ -186,7 +186,7 @@ async function change(db: PoolClient, family: string, account: string, body: Bod
   const k = key(account, family, body)
   if (await replay(db, k)) return
   if (!Number.isSafeInteger(body.version) ||
-    (body.memberVersion !== undefined && !Number.isSafeInteger(body.memberVersion))) invalid()
+    ((isPersonal || body.memberVersion !== undefined) && !Number.isSafeInteger(body.memberVersion))) invalid()
   if (body.version !== current.version ||
     (body.memberVersion !== undefined && body.memberVersion !== current.memberVersion)) {
     throw new ApiError(409, 'VERSION_CONFLICT', '家谱已更新，请刷新后重新核对')

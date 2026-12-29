@@ -76,6 +76,7 @@ export async function journey(t: TestContext, admin: Pool, runtime: Pool) {
       await call(members,guest.token,undefined,403)
       assert.equal((await call(members,owner.token)).length,2)
       const personal = {version:1,memberVersion:1,cmd:{type:'theme',value:'night'},requestId:'preference'}
+      await call(commands,guest.token,{version:1,cmd:personal.cmd,requestId:'no-personal-version'},400)
       const changed = await call(commands,guest.token,personal)
       assert.equal(changed.themeOverride,'night')
       assert.equal(changed.memberVersion,2)
@@ -131,8 +132,10 @@ export async function journey(t: TestContext, admin: Pool, runtime: Pool) {
       await save(2,{type:'add',input:input('子辈'),link:{from:0,kind:'children',old:null}},200,editor.token)
       const third = await save(3,{type:'add',input:input('长辈'),link:{from:0,kind:'parents',old:null}})
       assert.deepEqual(third.people.map((p:{parents:number[]})=>p.parents),[[2],[0],[]])
-      assert.equal((await save(4,{type:'bookmark',id:2},200,reader.token)).me,2)
-      assert.equal((await save(4,{type:'focus',id:1},200,reader.token)).focus,1)
+      const preference = (version:number,memberVersion:number,type:string,id:number,status=200)=>
+        call(path+'/commands',reader.token,{version,memberVersion,requestId:'personal-'+memberVersion,cmd:{type,id}},status)
+      assert.equal((await preference(4,1,'bookmark',2)).me,2)
+      assert.equal((await preference(4,2,'focus',1)).focus,1)
       assert.equal((await call(path,owner.token)).me,0)
       const relation = (from:number,kind:string,old:number|null,next:number|null) =>
         ({type:'relation',op:{from,kind,old,next}})
@@ -163,7 +166,7 @@ export async function journey(t: TestContext, admin: Pool, runtime: Pool) {
       await admin.query('UPDATE persons SET withdrawn_at=now() WHERE family_id=$1 AND person_no=3',[f.id])
       assert.equal((await call(path,reader.token)).me,null)
       assert.equal((await call(path,owner.token)).people[2].name,'成员 003')
-      await save(9,{type:'bookmark',id:2},400)
+      await preference(9,3,'bookmark',2,400)
       await save(9,{type:'edit',id:2,input:profile},400)
     })
   } finally {

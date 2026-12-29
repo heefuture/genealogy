@@ -12,6 +12,7 @@
     "server:check": "npm test --prefix server",
     "test:stack": "npm run build --prefix server && tsx --test tests/online.integration.ts",
     "check:all": "npm run check && npm run server:check",
+    "test:phase4": "npm run check:all && npm run test:db --prefix server && npm run test:stack",
     "prepare:wx": "node scripts/prepare-wx.cjs",
     "test": "tsx --test tests/*.test.ts",
     "test:prototype": "node --test prototype/*.test.js",

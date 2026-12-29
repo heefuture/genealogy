@@ -13,11 +13,11 @@ npm run prepare:wx
 
 用微信开发者工具导入**仓库根目录**，由 `project.config.json` 指向 [miniprogram](miniprogram/)。仓库默认使用游客 AppID，本机可通过 `project.private.config.json` 配置自己的 AppID。生成脚本会按需打包 TDesign 组件及本地插图。无需再点「构建 npm」。拉取更新后可运行 `npm run check` 重新生成资源并执行类型检查、小程序测试、原型回归测试和 WXML、WXSS 离线编译。
 
-当前使用本机缓存，仅供虚构资料联调。清除开发者工具缓存会丢失本机练习谱，请勿录入真实资料。微信账号、云端权限和多人同步仍需接入。
+默认使用本机练习谱。欢迎页和「我的」提供微信登录入口，可在配置好的环境切换到在线家谱。两套数据隔离，退出不会上传练习谱，清除本机缓存会丢失练习记录。开发阶段请仅用虚构资料。
 
-[4.1 自建后端接入指南](docs/自建后端接入.md)包含 Node.js 24、Fastify 5、PostgreSQL 16 和 Ubuntu 22.04 的部署及调试步骤。可在微信开发者工具中选择「后端连接检查」，手动验证 API 和数据库状态。正常建谱无需启动后端。
+[第四阶段自建后端指南](docs/自建后端接入.md)包含 Node.js 24、Fastify 5、PostgreSQL 16 和 Ubuntu 22.04 的部署、微信登录配置及无域名联调步骤。「后端连接检查」只验证服务和数据库，不使用登录凭证。
 
-如需同时测试后端，在完成根目录依赖安装后运行 `npm run server:install` 和 `npm run check:all`。有 PostgreSQL 16 命令行工具时可另运行 `npm run test:db --prefix server` 进行隔离的实库测试。
+在完成根目录依赖安装后运行 `npm run server:install`，再运行 `npm run check:all`。已安装 PostgreSQL 16 命令行工具时，可直接运行 `npm run test:phase4` 完成上述检查及实库、备份恢复、跨端联调测试。自动化测试在本机创建临时库，模拟微信平台响应，不依赖真实微信凭据。
 
 可以从「创建我的家谱」开始录入，或点「体验七代百人谱 → 完整家谱 → 全部家谱」查看虚构的陆氏家谱。已有家谱时，在「我的 → 切换或创建家谱」返回欢迎页。
 

@@ -56,5 +56,20 @@ export async function startCluster(t: TestContext) {
   })
   const admin = connect('genealogy_owner',owner)
   const runtime = connect('genealogy_api',api)
-  return {admin,runtime,host,port,db,owner}
+  // Restore into a separate scratch database in this test cluster. Keep only
+  // graph material, never copy sessions or old permissions into the live database.
+  const dumpGraph = () => {
+    const args = ['-h',host,'-p',String(port),'-U','postgres']
+    const scratch = 'genealogy_review'
+    const file = join(dir,'graph.dump')
+    command('pg_dump',[...args,'-d',db,'-Fc','-t','public.persons','-t','public.relations','-f',file],
+      {PGPASSWORD:password})
+    return () => {
+      command('psql',[...psql,'-d','postgres','-c','CREATE DATABASE '+scratch],{PGPASSWORD:password})
+      command('pg_restore',[...args,'-d',scratch,'--no-owner','--no-acl','--exit-on-error',
+        '--section=pre-data','--section=data',file],{PGPASSWORD:password})
+      return new Pool({host,port,user:'postgres',password,database:scratch,connectionTimeoutMillis:3000,ssl:false})
+    }
+  }
+  return {admin,runtime,host,port,db,owner,dumpGraph}
 }
