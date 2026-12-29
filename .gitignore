@@ -32,6 +32,7 @@ miniprogram/miniprogram_npm/
 miniprogram/config.local.ts
 miniprogram/assets/*.jpg
 miniprogram/assets/tab-*.png
+miniprogram/assets/lu-family.js
 cloudfunctions/*/dist/
 .wx-build/
 .cache/

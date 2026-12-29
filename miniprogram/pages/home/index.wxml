@@ -16,6 +16,7 @@
     </button>
     <view class="meta">
       <text>共 {{count}} 人</text>
+      <button wx:if="{{count}}" class="map-link" bindtap="openMap"><view class="map-mark"><view></view></view>完整家谱</button>
     </view>
   </view>
 

@@ -15,7 +15,7 @@ export interface Storage {
 interface Workspace { format: 1; families: Family[] }
 
 // One storage write commits the whole local command, including its updated relationship graph.
-export function localRepository(storage: Storage): Repository {
+export function localRepository(storage: Storage): Repository & { example(sample: Family): Promise<Family> } {
   function load(): Workspace {
     const raw = storage.read()
     if (!raw) return { format: 1, families: [] }
@@ -39,6 +39,14 @@ export function localRepository(storage: Storage): Repository {
       return load().families.map(({id,name,role,people}) => ({id,name,role,count:people.length}))
     },
     async read(id) { return lookup(load(),id) },
+    async example(sample) {
+      const db = load()
+      const existing = db.families.find(f => f.id === sample.id)
+      if (existing) return existing
+      db.families.unshift(sample)
+      commit(db)
+      return sample
+    },
     async create(name,requestId) {
       const db = load()
       const id = 'local-' + requestId

@@ -9,6 +9,7 @@ const source = path.join(td,'miniprogram_dist')
 const dest = path.join(mini,'miniprogram_npm','tdesign-miniprogram')
 async function build() {
   fs.mkdirSync(path.join(mini,'assets'),{recursive:true})
+  fs.copyFileSync(path.join(root,'prototype','lu-family.js'),path.join(mini,'assets','lu-family.js'))
   const glyphs = [
     '<rect x="9" y="2" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4M12 12v4"/><rect x="2.5" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16.5" y="16" width="5" height="5" rx="1"/>',
     '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M2 7h4M2 12h4M2 17h4M10 8h6m-6 4h6m-6 4h4"/>',

@@ -1,0 +1,129 @@
+<view class="page theme-{{theme}} atlas">
+  <view class="controls">
+    <image wx:if="{{theme === 'paper' || theme === 'jade'}}" class="land {{theme === 'jade' ? 'jade-land' : ''}}" mode="aspectFill" src="/assets/land.jpg" />
+    <image wx:else class="land triptych art-{{theme}}" src="/assets/landscapes.jpg" mode="scaleToFill" />
+    <view class="mist"></view>
+    <block wx:if="{{!tracing}}">
+      <view class="toolbar">
+        <text class="title ellipsis">{{name}}</text>
+        <text class="muted">{{count === total ? total : count + ' / ' + total}} 人</text>
+        <button class="pill" bindtap="find"><view class="lens"></view>找人</button>
+      </view>
+      <view class="toolbar">
+        <view class="switch">
+          <button class="{{!mine ? 'active' : ''}}" bindtap="useAll">{{folded ? '展开全部' : '全部家谱'}}</button>
+          <button class="{{mine ? 'active' : ''}}" bindtap="useMine">只看我这支</button>
+        </view>
+        <button class="link" bindtap="branches">分支管理</button>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="toolbar">
+        <text class="title ellipsis">{{detail.name}}</text>
+        <text class="relation ellipsis">{{detail.title}}</text>
+        <button class="pill" bindtap="exitTrace">退出高亮</button>
+      </view>
+      <view class="toolbar">
+        <view class="grow muted">
+          <view class="ellipsis">{{detail.no}} · {{detail.meta}} · {{detail.steps.length - 1}} 步</view>
+          <view class="ellipsis">{{detail.ancestor ? '共同祖先 ' + detail.ancestor : '从本谱的「我」出发'}}</view>
+        </view>
+        <button class="link" bindtap="profile">查看资料</button>
+      </view>
+    </block>
+  </view>
+
+  <view id="viewport" class="viewport" bindtouchstart="resetGesture" catchtouchmove="move"
+    bindtouchend="resetGesture" bindtouchcancel="resetGesture" bindtap="zoomArea">
+    <view class="world {{mode}}" style="{{style}}" wx:if="{{ready}}">
+      <view wx:for="{{rails}}" wx:key="id" class="rail {{item.type}}" style="{{item.style}}"></view>
+      <view wx:for="{{cards}}" wx:key="id" class="tile {{item.color}}"
+        style="left:{{item.x}}px;top:{{item.y}}px" aria-role="button" aria-label="{{item.label}}"
+        data-id="{{item.id}}" catchtap="select">
+        <text wx:if="{{condensed}}" class="sign">{{vertical ? item.vertical : item.tag}}</text>
+        <block wx:else>
+          <view class="monogram">{{item.initial}}</view>
+          <view class="card-body">
+            <view class="person ellipsis">{{item.name}}</view>
+            <view class="meta ellipsis">{{item.meta}}</view>
+          </view>
+        </block>
+        <view wx:if="{{item.mine}}" class="me">我</view>
+      </view>
+      <view wx:for="{{markers}}" wx:key="id" class="marker {{item.major ? 'major' : ''}} {{item.closed ? 'closed' : ''}}"
+        style="left:{{item.x}}px;top:{{item.y}}px" data-id="{{item.id}}" catchtap="toggle"
+        aria-role="button" aria-label="{{item.label}}">{{item.closed ? '＋' : '−'}}</view>
+    </view>
+  </view>
+
+  <view class="legend">
+    <view class="sample"></view>亲子
+    <view class="sample pair"></view>配偶
+    <block wx:if="{{condensed}}"><view class="swatch male"></view>男<view class="swatch female"></view>女</block>
+    <text class="guide">{{tiny ? '点区域放大' : tracing ? '点家人切换目标' : hasMe ? '点姓名查关系' : '点姓名看资料'}}</text>
+  </view>
+  <view class="footer">
+    <view class="scaler">
+      <button aria-label="缩小" bindtap="zoom" data-factor="0.8">−</button>
+      <text>{{percent}}</text>
+      <button aria-label="放大" bindtap="zoom" data-factor="1.25">＋</button>
+    </view>
+    <button wx:if="{{!tracing}}" class="btn-soft" bindtap="locateMe">{{hasMe ? '定位我' : '设置我'}}</button>
+    <button wx:else class="btn-soft" bindtap="details">关系详情</button>
+    <button class="btn-primary" bindtap="fit">{{tracing ? '看全路径' : mine ? '居中' : '全图'}}</button>
+  </view>
+
+  <block wx:if="{{sheet}}">
+    <view class="shade" bindtap="close"></view>
+    <view class="sheet">
+      <view class="sheet-title">
+        <text class="grow title">{{sheet === 'details' ? '与我的关系' : sheet === 'bookmark' ? '先设置「我」' : sheet === 'find' ? '找人' : '分支管理'}}</text>
+        <button class="link" bindtap="close">关闭</button>
+      </view>
+      <block wx:if="{{sheet === 'bookmark'}}">
+        <view class="hint">在名录里找到自己，打开资料后点「设为我」。下次进入完整家谱时会默认显示你这支。</view>
+        <button class="btn-primary" bindtap="directory">去名录</button>
+      </block>
+      <block wx:elif="{{sheet === 'details'}}">
+        <view class="summary">
+          <view class="name-line">{{detail.name}} · {{detail.title}}</view>
+          <view class="muted">{{detail.no}} · {{detail.meta}}</view>
+        </view>
+        <block wx:if="{{tracing}}">
+          <view class="hint">关系路径共 {{detail.steps.length - 1}} 步，点任一步可在图中定位。</view>
+          <scroll-view class="steps" style="height:{{detail.steps.length * 126}}rpx" scroll-y>
+            <button class="row" wx:for="{{detail.steps}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">
+              <view class="step-number">{{index}}</view>
+              <view class="grow">
+                <view>{{item.name}} <text class="muted">{{item.no}}</text></view>
+                <view class="muted">{{item.via}}</view>
+              </view>
+              <text wx:if="{{item.common}}" class="tag">共同祖先</text><text class="arrow">›</text>
+            </button>
+          </scroll-view>
+        </block>
+        <view wx:else class="hint">{{detail.note}}</view>
+        <button class="btn-primary" bindtap="profile">查看资料</button>
+      </block>
+      <block wx:else>
+        <input class="input" value="{{query}}" placeholder="搜索姓名、别名、支系或谱号" placeholder-class="muted"
+          confirm-type="search" bindinput="input" maxlength="40" />
+        <view class="hint" wx:if="{{sheet === 'branches'}}">{{mine ? '操作分支时会切换到全部家谱。' : '折叠保留起点，展开保留子分支的折叠选择。'}}</view>
+        <view class="hint" wx:else>共 {{matches}} 人，定位时自动展开所在分支。</view>
+        <scroll-view class="results" scroll-y bindscrolltolower="more">
+          <button class="row" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">
+            <view class="grow">
+              <view>{{item.name}}</view>
+              <view class="muted">{{item.desc}}</view>
+            </view>
+            <text class="tag">{{item.action}}</text>
+          </button>
+          <view class="hint" wx:if="{{!matches}}">{{sheet === 'branches' ? '没有匹配的分支起点' : '没有匹配的家人'}}</view>
+          <button class="link" wx:if="{{rows.length < matches}}" bindtap="more">加载更多</button>
+        </scroll-view>
+        <button wx:if="{{sheet === 'branches'}}" class="btn-soft" bindtap="expand">展开全部</button>
+      </block>
+    </view>
+  </block>
+  <page-container show="{{guard}}" overlay="{{false}}" duration="{{0}}" custom-style="height:1px;background:transparent" bindafterleave="onBack"></page-container>
+</view>

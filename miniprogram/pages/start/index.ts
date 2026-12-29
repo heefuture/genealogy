@@ -1,10 +1,10 @@
-import { current, lastId, listFamilies, modeLabel, newFamily, notifyError, openFamily, requestId } from '../../core/session'
+import { current, lastId, listFamilies, modeLabel, newFamily, notifyError, openFamily, openExample, requestId } from '../../core/session'
 import type { Summary } from '../../core/store'
 
 function enter() { wx.reLaunch({url:'/pages/home/index'}) }
 Page({
   data:{ families:[] as Summary[], loading:true, busy:false, creating:false, title:'我的家谱',
-    token:'', modeLabel, problem:'', choosing:false, activeId:'' },
+    token:'', modeLabel, problem:'', choosing:false, activeId:'', hasExample:false },
   onLoad(options) {
     this.setData({choosing: options.choose === '1'})
     this.refresh()
@@ -13,7 +13,7 @@ Page({
     this.setData({loading:true,problem:''})
     try {
       const families = await listFamilies()
-      this.setData({families,activeId:current()?.id || ''})
+      this.setData({families,activeId:current()?.id || '',hasExample:families.some(f=>f.id==='example-lu')})
       const last = lastId()
       if (!this.data.choosing && last && families.some(f=>f.id===last)) {
         await openFamily(last)
@@ -29,6 +29,13 @@ Page({
     if(this.data.busy)return
     this.setData({busy:true})
     try { await newFamily(this.data.title,this.data.token);enter() }
+    catch(e) { notifyError(e) }
+    finally { this.setData({busy:false}) }
+  },
+  async example() {
+    if(this.data.busy)return
+    this.setData({busy:true})
+    try { await openExample(); enter() }
     catch(e) { notifyError(e) }
     finally { this.setData({busy:false}) }
   },

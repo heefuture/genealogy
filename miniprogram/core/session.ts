@@ -1,9 +1,10 @@
 import { Command, Family } from './model'
-import { localRepository, Repository } from './store'
+import { localRepository } from './store'
+import { luExample } from './example'
 export { themeOf } from './domain'
 
 const KEY = 'yunpu:local:v1'
-const storage: Repository = localRepository({
+const storage = localRepository({
   read: () => wx.getStorageSync(KEY) || '',
   write: value => wx.setStorageSync(KEY,value)
 })
@@ -27,6 +28,7 @@ async function select(fetch: () => Promise<Family>) {
   return family
 }
 export function openFamily(id: string) { return select(() => storage.read(id)) }
+export function openExample() { return select(() => storage.example(luExample())) }
 export function newFamily(name: string,id: string) { return select(() => storage.create(name,id)) }
 export function apply(cmd: Command): Promise<Family> {
   const ticket = generation

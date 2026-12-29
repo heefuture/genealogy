@@ -176,4 +176,7 @@ Page({
     wx.navigateTo({ url: '/pages/relation/index?id=' + view.id + '&mode=add' })
   },
 
+  openMap() {
+    if (!this.data.busy) wx.navigateTo({ url: '/pages/map/index' })
+  },
 })

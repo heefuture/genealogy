@@ -2,6 +2,7 @@
   "pages": [
     "pages/start/index",
     "pages/home/index",
+    "pages/map/index",
     "pages/directory/index",
     "pages/person/index",
     "pages/edit/index",
