@@ -1,0 +1,215 @@
+.familyMeta{display:flex;align-items:center;gap:12px;margin-top:5px}
+.familyMeta p{margin:0;white-space:nowrap}
+#main .hero .openTree,.mapFind{
+ height:34px;padding:0 12px;gap:5px;border:1px solid var(--edge);border-radius:20px;
+ background:var(--card);color:var(--red);font:600 13px/1.2 "Microsoft YaHei",sans-serif;
+ letter-spacing:0;text-shadow:none
+}
+#phone:has(>.mapPage){overflow:clip}
+.mapPage .scroll{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.mapHeading{display:flex;gap:10px;align-items:center;padding:10px 16px}
+.mapHeading strong{font:700 25px/1.4 var(--song);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mapHeading small{flex-shrink:0}
+.mapFind{margin-left:auto}
+.mapFrame{
+ flex:1;min-height:0;position:relative;overflow:clip;isolation:isolate;cursor:grab;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ background:radial-gradient(var(--line) .7px,transparent .9px) center/18px 18px;
+ box-shadow:inset 0 1px var(--line),inset 0 -1px var(--line)
+}
+.mapFrame:active,.mapFrame:active .mapNode{cursor:grabbing}
+.mapFrame:focus-visible{outline:1px solid var(--edge);outline-offset:-1px}
+.mapWorld{position:absolute;top:0;left:0;transform-origin:0 0}
+.mapWorld>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:var(--branch-ink)}
+.mapCards{position:absolute;top:0;left:0;transform-origin:0 0}
+.mapWorld>svg path{stroke:var(--branch-ink);stroke-width:1.8;stroke-linejoin:round;fill:none}
+.mapWorld .mate{stroke:var(--red)}
+.mapWorld rect{fill:var(--red)}
+.mapWorld .mapNode{position:absolute;gap:3px;padding:6px 2px;touch-action:none}
+.mapNode>*{pointer-events:none}
+.mapWorld .mapNode b{max-width:100%;font-size:17px;line-height:23px}
+.mapNode i{
+ position:absolute;top:-7px;right:-5px;color:var(--button-ink,#fff);background:var(--red);
+ border:1px solid var(--light);border-radius:50%;width:23px;height:23px;font:600 13px/21px sans-serif
+}
+.mapLegend{display:flex;align-items:center;gap:13px;color:var(--muted);padding:14px 16px}
+.mapLegend,.mapLegend small{font-size:12px;white-space:nowrap}
+.mapLegend small{margin-left:auto}
+.mapLegend>span{display:flex;align-items:center;gap:6px;position:relative}
+.mapLegend>span:before{content:"";width:18px;height:2px;background:var(--branch-ink)}
+.mapLegend>span+span:before{background:var(--red)}
+.mapLegend>span+span:after{content:"";position:absolute;width:6px;height:6px;left:6px;background:var(--red);transform:rotate(45deg)}
+.mapNode[data-sex="男"],.sexKey em[data-sex="男"]{
+ --tag-fill:var(--male-fill);--tag-ink:var(--male-ink);--tag-edge:var(--male-edge)
+}
+.mapNode[data-sex="女"],.sexKey em[data-sex="女"]{
+ --tag-fill:var(--female-fill);--tag-ink:var(--female-ink);--tag-edge:var(--female-edge)
+}
+.sexKey{display:none}
+.mapPage:has(.compact,.smallLine) .sexKey{display:flex;gap:9px}
+.sexKey em{display:flex;gap:4px;align-items:center;font-style:normal}
+.sexKey em:before{
+ content:"";width:10px;height:14px;background:var(--tag-fill);
+ border:1px solid var(--tag-edge);border-radius:2px
+}
+.mapNode small{white-space:nowrap}
+.mapTools{padding:6px 16px calc(13px + var(--safe));display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mapTools>div,.mapTools>button:not(.primary){display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--red)}
+.mapTools button{height:44px;min-width:40px;font-size:14px}
+.mapTools>button{flex:1;padding:0 5px;white-space:nowrap}
+.mapTools output{width:47px;text-align:center;color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+#main .mapWorld.compact .mapNode{
+ background:var(--light);box-shadow:none;border:solid var(--edge);border-width:2px 3px;border-radius:8px;padding:0;
+ transition:none
+}
+/* 青山黛的选中状态与路径沿用印章的朱色。 */
+[data-theme=jade] .mapPage{--map-active:var(--mark)}
+#main .mapWorld:is(.compact,.smallLine) .mapNode.focus{
+ --seal:var(--map-active,var(--red));
+ background:var(--seal);border-color:var(--seal);
+ box-shadow:0 0 0 1px var(--light),0 0 0 3px var(--seal)
+}
+#main .mapWorld.compact .mapNode.focus{box-shadow:0 0 0 4px var(--light),0 0 0 8px var(--seal)}
+#main .mapWorld:is(.compact,.smallLine) .mapNode.focus b{color:var(--button-ink,#fff)}
+.mapWorld:is(.compact,.smallLine) .mapNode i{background:var(--map-active,var(--red))}
+#main .mapWorld:is(.compact,.smallLine) .mapNode:not(.focus):not([data-sex=""]){
+ background:var(--tag-fill);border-color:var(--tag-edge)
+}
+#main .mapWorld:is(.compact,.smallLine) .mapNode:not(.focus):not([data-sex=""]) b{
+ color:var(--tag-ink)
+}
+.mapWorld.compact .mapNode :is(small,.ava),.mapWorld.compact .mapNode:after{display:none}
+#main .mapWorld.compact .mapNode b{
+ position:absolute;width:1.1em;max-width:none;line-height:1.14;font-size:var(--label-size);
+ white-space:normal;word-break:break-all;letter-spacing:0;max-height:3.42em;
+ font-weight:600;transform:scaleY(var(--label-ratio))
+}
+.mapWorld.compact .mapNode i{
+ width:66px;height:66px;right:7px;top:0;border:0;font-size:48px;line-height:66px;
+ transform:translateY(-70%) scaleY(var(--label-ratio))
+}
+.mapWorld.compact>svg path{vector-effect:non-scaling-stroke;stroke-width:1.1}
+.mapWorld.compact .mate{stroke-width:1.7}
+.mapWorld.compact rect{transform-box:fill-box;transform-origin:center;transform:rotate(45deg) scale(1.6)}
+.traceHeading,.traceCaption{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.traceHeading{padding-block:14px 17px}
+.traceInfo{min-width:0;flex:1}
+.traceInfo>div{display:flex;align-items:baseline;gap:10px;font:bold 21px/1.35 var(--song)}
+.traceInfo b,.traceInfo strong,.traceCaption span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.traceInfo b{flex-shrink:0;max-width:54%}
+.traceInfo strong{font-size:18px;color:var(--red)}
+.traceInfo small{font-size:12px}
+.traceHeading .mapFind{gap:3px;padding-inline:10px}
+.traceCaption{font-size:13px;color:var(--muted);padding-block:4px 0}
+.traceCaption:before{content:"";width:21px;height:3px;border-radius:3px;background:var(--map-active,var(--red))}
+.traceCaption button{margin-left:auto;height:40px;gap:1px}
+.tracing{--route:var(--map-active,var(--red))}
+.tracing .mapLines{opacity:.2}
+.tracing .mapNode:not(.onPath){opacity:.24}
+.tracing .mapNode:not(.onPath):is(:hover,:focus-visible){opacity:.65}
+.mapWorld.tracing .tracePath path{stroke:var(--route);stroke-width:2.8;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.tracing .tracePath rect{fill:var(--route)}
+#main .tracing .mapNode.onPath{
+ border-color:var(--route);box-shadow:0 0 0 1px var(--route),0 2px 7px #41200820
+}
+#main .tracing.compact .mapNode.onPath{border-width:3px 5px;box-shadow:0 0 0 2px var(--route)}
+#main .tracing .mapNode.focus{background:var(--route);border-color:var(--route);box-shadow:0 0 0 2px var(--light),0 0 0 3px var(--route)}
+#main .tracing .mapNode.focus :is(b,small){color:var(--button-ink,#fff)}
+.tracing .mapNode i{background:var(--route)}
+@media(max-width:355px){
+ .traceHeading,.traceCaption{gap:7px;padding-inline:10px}
+ .traceInfo>div{gap:6px;font-size:18px}
+ .traceInfo strong{font-size:16px}
+ .traceInfo small,.traceCaption{font-size:12px}
+ .traceHeading .mapFind{padding-inline:7px}
+}
+.mapLegend small{white-space:normal;text-align:right}
+.mapTools button:hover,.mapFind:hover{opacity:.8}
+.branchBar,.branchBar>div,.branchIntro,.branchAction,.foldDot span{display:flex;align-items:center}
+.branchBar{padding:0 16px 12px;gap:14px;font-size:14px}
+.branchBar button{height:35px;white-space:nowrap}
+.branchBar>div{flex:1;background:var(--line);padding:3px;border-radius:12px;gap:2px}
+.branchBar>div button{flex:1;border-radius:9px;color:var(--ink)}
+.branchBar>div button.chosen{background:var(--light);box-shadow:0 1px 4px #35231619;color:var(--red);font-weight:600}
+.branchBar button[data-do=mapBranches]{font-size:13px;gap:5px}
+.branchIntro{gap:6px;justify-content:space-between}
+.branchIntro button{height:36px;font-size:14px}
+#branchList{max-height:min(50dvh,420px);overflow:auto;overscroll-behavior:contain;margin-top:6px}
+#branchList .row{padding:12px 3px}
+#branchList b{font-size:15px}
+.branchAction{gap:4px;font-size:14px;flex-shrink:0;color:var(--red);background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:9px}
+.foldDot{position:absolute;z-index:3;transform:translate(-50%, -4px);width:36px;height:36px;touch-action:none}
+.foldDot span{justify-content:center;width:22px;height:22px;pointer-events:none;border:1px solid var(--edge);border-radius:50%;color:var(--red);background:var(--light);box-shadow:0 1px 4px #31220718}
+.foldDot.folded span,.foldDot:hover span{background:var(--red);color:var(--button-ink,#fff);border-color:var(--red)}
+.sparse .foldDot:not(.topFork):not(.folded){display:none}
+.sparse .foldDot{transform:translate(-50%,-7px);width:30px;height:30px}
+.sparse .foldDot span{width:19px;height:19px}
+#main .directLine .mapNode{min-height:0}
+#main .directLine:not(.compact) .mapNode{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:24px 16px;gap:1px 6px;padding:5px 9px;text-align:left}
+#main .directLine:not(.compact) .mapNode .ava{grid-row:span 2;width:37px;height:37px;font-size:19px}
+#main .directLine:not(.compact) .mapNode b{font-size:18px;line-height:24px}
+#main .directLine:not(.compact) .mapNode small{font-size:12px;line-height:16px}
+#main .directLine.smallLine:not(.compact) .mapNode{display:flex;justify-content:center;align-items:center;transition:none}
+#main .directLine.smallLine:not(.compact) .mapNode :is(.ava,small){display:none}
+#main .directLine.smallLine:not(.compact) .mapNode b{max-width:100%;font-size:23px;line-height:30px}
+.kinSheet{display:flex;flex-direction:column;overflow:hidden;gap:12px}
+.kinSheet>.head{padding-bottom:0;flex:none}
+.kinSummary{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;
+ background:linear-gradient(110deg,var(--veil),var(--accent-surface));border:1px solid var(--edge);
+ border-radius:10px;box-shadow:inset 0 0 0 3px var(--light),inset 0 0 0 4px var(--line);
+ padding:18px 17px;overflow-wrap:anywhere;flex:none
+}
+.kinWho{min-width:0;flex:1}
+.kinWho strong{font:bold 22px/1.25 var(--song)}
+.kinWho small{display:block;margin-top:4px;font-size:12px}
+.kinTitle{color:var(--red);text-align:right;max-width:49%;font:bold 23px/1.35 var(--song)}
+.kinCaption{display:flex;justify-content:space-between;align-items:center;margin:5px 1px 0}
+.kinCaption b{font:bold 18px var(--song)}
+.kinCaption small{font-size:12px}
+.kinTrail{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 0 0;scrollbar-width:thin}
+.kinStop{
+ position:relative;display:flex;align-items:center;justify-content:flex-start;gap:11px;
+ min-height:59px;padding:8px 2px;width:100%;text-align:left
+}
+.kinStop:hover{background:var(--veil);border-radius:8px}
+.kinStop:not(:last-child):before{
+ content:"";position:absolute;left:19px;top:50%;height:100%;width:1px;background:var(--branch-ink)
+}
+.kinStop:not(:last-child):after{
+ content:"";position:absolute;left:17px;bottom:-2px;width:5px;height:5px;
+ background:var(--branch-ink);transform:rotate(45deg)
+}
+.kinStop .ava{z-index:1;box-shadow:0 0 0 1px var(--edge),0 0 0 3px var(--light);font-size:17px}
+.kinStop:is(:first-child,:last-child) .ava{box-shadow:0 0 0 2px var(--red),0 0 0 4px var(--light)}
+.kinName{flex:1;overflow-wrap:anywhere}
+.kinName b{font:bold 17px/1.3 var(--song)}
+.kinName small{display:block;margin-top:1px;font-size:11px}
+.kinStep{text-align:right;max-width:48%;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.kinStep small{display:block;color:var(--red);font:bold 13px/1.5 var(--song);letter-spacing:1px}
+.kinStop:is(:first-child,:last-child) .kinStep{color:var(--red)}
+.kinActions{display:flex;gap:10px;flex:none}
+.kinActions button{flex:1;padding-inline:5px}
+@media(max-width:355px),(max-height:640px){
+ .kinSheet{gap:8px}
+ .kinSummary{padding:12px;gap:6px}
+ .kinTitle,.kinWho strong{font-size:19px}
+ .kinStop{min-height:51px;gap:8px}
+ .kinStep{font-size:12px}
+}
+@media(max-height:700px) and (max-width:540px){
+ .mapHeading{padding-block:4px}
+ .branchBar{padding-bottom:5px}
+ .mapLegend{padding-block:6px}
+ .mapTools{padding-block:2px var(--safe)}
+}
+@media(max-width:360px){
+ .branchBar{padding-inline:10px;font-size:13px;gap:8px}
+ .mapHeading{padding-inline:12px;gap:6px}
+ .mapHeading strong{font-size:22px}
+ .mapTools,.mapLegend{padding-inline:9px;gap:7px}
+ .mapTools button{min-width:36px;gap:3px}
+ .mapLegend small{font-size:11px}
+ .familyMeta{gap:6px}
+ #main .hero .openTree{padding:0 8px}
+}

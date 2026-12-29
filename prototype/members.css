@@ -1,0 +1,34 @@
+.mbRoot{padding:3px 0 12px}
+.mbRoot .group{margin:17px 6px 6px;letter-spacing:1.5px;font-size:13px}
+.mbRoot .row{min-height:49px;padding:11px 14px;gap:10px}
+.mbRoot .row>svg{color:var(--red);width:18px}
+.mbRoot .row>small{font-size:12px}
+.mbMast{display:flex;align-items:center;gap:6px;padding:9px 4px 5px}
+.mbIdentity{flex:1;min-width:0;text-align:left;justify-content:flex-start;gap:13px}
+.mbIdentity .ava,.mbAvatar{border:2px solid var(--card);box-shadow:0 0 0 1px var(--edge),0 4px 8px #40210a12}
+.mbAvatar{display:grid;place-items:center;flex-shrink:0;width:54px;height:54px;border-radius:50%;color:var(--red);background:var(--accent-surface)}
+.mbIdentity strong{font:bold 24px/1.25 var(--song);vertical-align:middle}
+.mbIdentity .tag{font-size:11px;vertical-align:middle;padding:1px 5px;white-space:nowrap;border-radius:4px}
+.mbIdentity .sub{font-size:12px;margin-top:3px}
+.mbSwitch{font-size:12px;color:var(--red);padding:7px 10px;border-radius:22px;gap:4px;background:var(--veil);border:1px solid var(--line)}
+.mbRoot .row .mbCount{color:var(--button-ink,#fff);background:var(--red);line-height:20px;padding-inline:6px;min-width:20px;border-radius:12px;text-align:center}
+.mbBtns,.mbQuick{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}
+.mbQuick{grid-template-columns:1fr 1px 1fr;align-items:center;border-top:1px solid var(--line);gap:2px;color:var(--red)}
+.mbQuick:after{content:"";width:1px;height:15px;background:var(--line);grid-column:2;grid-row:1}
+.mbQuick button{min-height:45px;font-size:14px}
+.mbRoot .mbQuick{margin:0}
+.mbCurrent{max-width:46%;overflow-wrap:anywhere}
+.mbCard{display:flex;align-items:center;flex-direction:column;gap:7px;position:relative;margin-top:6px;padding:22px 28px;text-align:center;
+ border:1px solid var(--edge);border-radius:8px;background:radial-gradient(ellipse at 50% 30%,var(--light),var(--accent-surface));box-shadow:inset 0 0 0 4px var(--light),inset 0 0 0 5px var(--line)}
+.mbCard strong{font:bold 27px/1.4 var(--song);letter-spacing:2px;overflow-wrap:anywhere}
+.mbCard small:first-of-type{color:var(--red)}
+.mbSeal{position:absolute;top:16px;right:16px;display:grid;place-items:center;font:17px var(--song);color:#fff6e7;
+ width:25px;height:25px;border-radius:5px;transform:rotate(5deg);background:var(--mark);border:1px solid var(--mark);box-shadow:inset 0 0 0 1px #fff8}
+@media(max-width:355px){
+ .mbRoot .row{gap:7px;padding-inline:10px}
+ .mbMast{padding-inline:1px}
+ .mbIdentity{gap:8px}
+ .mbIdentity strong{font-size:21px}
+ .mbIdentity .ava,.mbAvatar{width:44px;height:44px}
+ .mbSwitch{padding-inline:8px}
+}

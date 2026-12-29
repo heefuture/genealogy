@@ -1,0 +1,81 @@
+/* The list and reading page share the border and ink of the current theme. */
+.hrPage,.hrForm{overflow-wrap:anywhere}
+.hrBar,.hrActions{display:flex;gap:10px;margin-top:14px}
+.hrBar .search{margin:0;flex:1;min-width:0}
+.hrBar .search input{padding:10px 0}
+.hrBar button{padding-inline:12px}
+.hrPage .tabs{gap:5px;flex-wrap:wrap}
+.hrPage .tabs button{flex:1;min-width:fit-content;padding:8px 7px}
+.hrInbox{color:var(--red);font-size:14px;min-height:39px}
+.hrActions button{flex:1;min-width:0}
+.hrReport{color:var(--muted);font-size:13px;width:100%;min-height:48px}
+.hrCard,.hrEvent{width:100%;text-align:left;gap:10px}
+.hrCard,.hrTimeline{padding:16px 17px}
+.hrKicker{
+ display:flex;align-items:center;gap:8px;color:var(--red);letter-spacing:2px;
+ font:600 14px/1.5 var(--song)
+}
+.hrKicker:before{
+ content:"";width:7px;height:7px;transform:rotate(45deg);
+ background:var(--red);box-shadow:0 0 0 2px var(--light),0 0 0 3px var(--edge);
+ margin-inline:3px 5px;flex:none
+}
+.hrPage strong{
+ display:block;font: bold 20px/1.45 var(--song);margin-top:9px;
+ letter-spacing:.5px
+}
+.hrExcerpt{
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ overflow:hidden;font:16px/1.7 var(--song);margin:4px 0 0
+}
+.hrCard small{display:block;margin-top:9px}
+.hrTimeline .hrKicker{margin-bottom:15px}
+.hrEvent{position:relative;display:flex;padding:0 0 18px 21px}
+.hrEvent:last-child{padding-bottom:0}
+.hrEvent small{display:block;color:var(--red);font-weight:600;letter-spacing:1px}
+.hrEvent:before,.hrEvent:after{content:"";position:absolute}
+.hrEvent:before{left:6px;width:1px;top:9px;bottom:-9px;background:var(--edge)}
+.hrEvent:last-child:before,.hrEvent:has(+.hrUndated):before{display:none}
+.hrEvent:after{
+ width:7px;height:7px;top:5px;left:2px;border-radius:50%;
+ background:var(--card);border:1px solid var(--red)
+}
+.hrEvent strong{font-size:18px;margin-top:1px}
+.hrUndated{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:15px 0 8px}
+.hrLetters{display:grid;gap:7px;margin:18px 0;grid-template-columns:repeat(5,minmax(0,1fr))}
+.hrLetters>span{
+ min-width:0;text-align:center;padding:8px 2px;
+ color:var(--red);border:1px solid var(--line);
+ background:var(--veil);border-radius:5px
+}
+.hrLetters b{display:block;font:bold 25px/1.3 var(--song)}
+.hrLetters small{font-size:12px;margin-top:4px}
+.hrCard .hrLetters{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:11px 0}
+.hrCard .hrLetters b{font-size:19px}
+.hrCard .hrLetters small{display:none}
+.hrPage .hrPaper{padding:24px 21px 22px}
+.hrYear{font-size:14px;letter-spacing:2px;margin:16px 0 -7px;color:var(--muted)}
+.hrPaper h1{font:bold 25px/1.5 var(--song);letter-spacing:1px;margin:15px 0}
+.hrPaper .article:empty{display:none}
+.hrPaper footer{
+ padding-top:13px;margin-top:20px;border-top:1px solid var(--line);
+ color:var(--muted);font-size:13px
+}
+.hrForm label{margin:11px 0 5px;color:var(--muted)}
+.hrForm :is(select,input,textarea){padding:10px}
+.hrForm textarea{display:block}
+.hrForm .full{margin-top:0}
+.hrForm .hrKicker{margin:5px 0 13px}
+.hrForm .hint{margin:10px 0;line-height:1.6}
+.hrForm #hrZibei:not([hidden]){
+ display:grid;grid-template-columns:1.1fr 1fr;column-gap:10px
+}
+.hrForm #hrZibei input{grid-row:2}
+@media(max-width:360px){
+ .hrPage .tabs{gap:3px}
+ .hrPage .tabs button{font-size:12px;padding-inline:5px}
+ .hrCard,.hrTimeline{padding:14px}
+ .hrCard .hrLetters b{font-size:17px}
+ .hrPage .hrPaper{padding:18px 15px}
+ .hrForm #hrZibei label{font-size:13px}
+}

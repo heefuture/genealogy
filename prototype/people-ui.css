@@ -1,0 +1,67 @@
+.prBody,.prMeta,.prTarget{overflow-wrap:anywhere}
+.prBody .row{min-height:56px;padding:12px}
+.prBody .row+.row{border-top:1px solid var(--line)}
+.prBody .row b{font-size:15px}
+.prTarget{display:flex;align-items:center;gap:12px;padding:5px 0 10px}
+.prTarget b{font:bold 20px/1.25 var(--song)}
+.prTarget .sub,.prBody .row .sub{display:block;line-height:1.4}
+.prTarget .ava{border:2px solid var(--light);box-shadow:0 0 0 1px var(--edge)}
+.prMeta{padding:12px 15px;line-height:1.8;font-size:14px}
+.prMeta p+p{color:var(--muted);font-size:13px}
+.prMeta+.row{border-top:1px solid var(--line)}
+.prNote{font-size:13px;line-height:1.6;margin:10px 0;color:var(--muted)}
+.prTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0 12px;font-size:13px}
+.prTop span{color:var(--red);border:1px solid var(--edge);padding:2px 9px;border-radius:5px;font-weight:500}
+.prExtra{margin-top:14px;border-block:1px solid var(--line);padding:11px 0}
+.prExtra summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px;font-size:14px}
+.prExtra summary::-webkit-details-marker{display:none}
+.prExtra summary small{margin-left:auto}
+.prExtra[open] summary svg{transform:rotate(180deg)}
+.prExtra[open] summary{color:var(--red)}
+.prBody .prAgree{margin:13px 0 4px;line-height:1.5}
+.prBody .prAgree small{color:var(--muted);margin-top:3px;font-size:12px}
+.prExtra textarea{display:block}
+.prBody:has(#name) label{margin:9px 0 4px}
+.prBody:has(#name) :is(input:not([type=checkbox]),select){padding:9px 11px}
+.prBody:has(#name) .prAgree{margin-top:14px}
+@media(max-width:355px){.prTop small,.prExtra summary small{font-size:11px}}
+.prList{max-height:clamp(145px,38dvh,320px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.prList .prNote{text-align:center;padding:13px}
+.prPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.prPair:has(>button){margin-top:16px}
+.prPair button:only-child{grid-column:1/-1}
+.prBody label{color:var(--muted)}
+.prAgree{display:flex;gap:9px;align-items:flex-start;color:var(--ink);line-height:1.65}
+.prAgree input{accent-color:var(--red);width:18px;height:18px;margin:3px 0 0;flex:none}
+.prAgree small{display:block}
+.prBody .prMore{min-height:42px;width:100%;margin-top:6px;font-size:14px}
+.prNotice{margin:12px 0;padding:12px 15px;background:var(--accent-surface);border-radius:4px 11px 11px 4px;border-inline-start:3px solid var(--red);font-size:15px;line-height:1.8}
+.prCompare{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);align-items:center;gap:6px;margin:8px 0 12px;color:var(--muted)}
+.prCompare>div{padding:10px 12px;border:1px solid var(--line);border-radius:10px;align-self:stretch}
+.prCompare>div:last-child{background:var(--accent-surface);color:var(--red)}
+.prCompare p{margin-top:5px;font-weight:500}
+.prBefore{padding:12px;background:var(--veil);border-radius:11px;border:1px solid var(--line)}
+.prRequest{padding:15px}
+.prEvidence{margin:8px 0;font-size:14px}
+.prReceipt{border-top:1px dashed var(--edge);font-size:13px;line-height:1.8;margin-top:12px;padding-top:10px;color:var(--red)}
+@media(max-width:355px){
+ .prPair{gap:7px}
+ .prPair button{padding-inline:6px}
+ .prBody .row{padding-inline:10px}
+ .prCompare>div{padding:7px}
+ .prTarget{gap:8px}
+ .prTarget b{font-size:18px}
+ .prRequest{padding:12px}
+}
+.prBridge{display:grid;grid-template-columns:1fr 29% 1fr;gap:7px;padding:16px 0 8px}
+.prBridge div{display:flex;min-width:0;flex-direction:column;align-items:center;text-align:center}
+.prBridge b{font:bold 18px/1.4 var(--song);margin-top:7px}
+.prBridge .sub{font-size:12px}
+.prBridge>span{display:flex;align-items:center;justify-content:center;gap:6px;height:45px;color:var(--red);font-size:14px}
+.prBridge>span:before,.prBridge>span:after{content:"";flex:1;border-top:1px solid var(--edge)}
+.prBridge .ava{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--edge)}
+.prBody:has(#life) :is(input:not([type=checkbox]),select){padding:9px 11px}
+.prBody:has(#life) label{margin:10px 0 5px}
+.prBody:has(#life) .prNote{margin:7px 0}
+.prRequest .prMore{margin:3px 0 -8px}
+.prBody .prNotice{text-wrap:pretty}

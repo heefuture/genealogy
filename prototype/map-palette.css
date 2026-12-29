@@ -1,0 +1,20 @@
+.mapPage {
+  --pine: #496559;
+  --cinnabar: #a14e36;
+  --male-fill: color-mix(in srgb, var(--pine) 14%, var(--light));
+  --male-ink: color-mix(in srgb, var(--pine) 64%, var(--ink));
+  --male-edge: color-mix(in srgb, var(--pine) 65%, var(--light));
+  --female-fill: color-mix(in srgb, var(--cinnabar) 14%, var(--light));
+  --female-ink: color-mix(in srgb, var(--cinnabar) 64%, var(--ink));
+  --female-edge: color-mix(in srgb, var(--cinnabar) 65%, var(--light));
+}
+
+[data-theme=gold] .mapPage {
+  --male-fill: #603445; --male-ink: #f1ddca; --male-edge: #ba8284;
+  --female-fill: #994137; --female-ink: #ffe0cc; --female-edge: #df967e;
+}
+
+[data-theme=night] .mapPage {
+  --pine: #87bfb2;
+  --cinnabar: #e3af87;
+}
