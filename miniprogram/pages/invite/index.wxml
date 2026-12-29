@@ -17,6 +17,7 @@
     </view>
     <button class="btn-primary" bindtap="issue" disabled="{{busy}}" loading="{{busy}}">生成单次邀请卡</button>
   </view>
+  <button class="row" bindtap="review" disabled="{{busy}}"><text class="grow">入谱审批</text>查看申请 〉</button>
   <view class="section-label">邀请记录</view>
   <button wx:if="{{problem}}" class="btn-soft" bindtap="onShow">{{problem}}</button>
   <view wx:elif="{{!rows.length}}" class="hint">还没有发出邀请。</view>

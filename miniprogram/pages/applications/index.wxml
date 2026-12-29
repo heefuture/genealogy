@@ -1,0 +1,20 @@
+<view class="page theme-{{theme}}">
+  <view class="title">{{name}}</view>
+  <view class="hint">申请人填写的称呼未经验证。请先通过熟悉的联系方式确认是本人。</view>
+  <view wx:if="{{loading}}" class="hint">正在核对申请…</view>
+  <button wx:elif="{{problem}}" class="btn-soft" bindtap="onShow">{{problem}}</button>
+  <view wx:elif="{{!rows.length}}" class="panel pad">暂无待审批申请</view>
+  <view class="panel pad" wx:for="{{rows}}" wx:key="id">
+    <view class="name">{{item.name}}　<text class="tag">账号 {{item.accountId}}</text></view>
+    <view class="hint">邀请 {{item.id}} · {{item.when}} 申请</view>
+    <view wx:if="{{item.note}}" class="note">{{item.note}}</view>
+    <view class="hint">请在 {{item.until}} 前处理</view>
+    <input wx:if="{{rejecting===item.id}}" class="input" maxlength="80" value="{{reason}}" bindinput="input" placeholder="拒绝原因，选填，对方可见"/>
+    <view class="actions">
+      <button wx:if="{{rejecting===item.id}}" class="grow btn-soft" disabled="{{busy}}" bindtap="cancel">取消</button>
+      <button class="grow btn-soft" data-decision="reject" data-id="{{item.id}}" bindtap="decide" disabled="{{busy}}">{{rejecting===item.id?'确认拒绝':'拒绝'}}</button>
+      <button wx:if="{{rejecting!==item.id}}" class="grow btn-primary" data-decision="approve" data-id="{{item.id}}" bindtap="decide" disabled="{{busy}}">通过申请</button>
+    </view>
+  </view>
+  <button wx:if="{{!problem}}" class="btn-soft" bindtap="onShow" disabled="{{busy || loading}}">刷新申请</button>
+</view>

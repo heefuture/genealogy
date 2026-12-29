@@ -13,4 +13,5 @@ test('分享卡只带加入路径和单次邀请码，不使用当前页面截�
   const row=inviteRow({id:'2',expiresAt:'2000-01-01T00:00:00Z',status:'pending'})
   assert.equal(row.canRevoke,false)
   assert.equal(row.status,'expired')
+  assert.equal(inviteRow({id:'2',expiresAt:'2000-01-01T00:00:00Z',status:'approved'}).label,'已通过')
 })

@@ -12,6 +12,7 @@
     "pages/members/index",
     "pages/invite/index",
     "pages/join/index",
+    "pages/applications/index",
     "pages/server-check/index"
   ],
   "tabBar": {

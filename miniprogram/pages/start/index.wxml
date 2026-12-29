@@ -24,6 +24,7 @@
     <button wx:if="{{online && !signedIn}}" class="btn-primary create" bindtap="login" disabled="{{busy}}" loading="{{busy}}">重新登录微信</button>
     <button wx:else class="btn-primary create" bindtap="showForm" disabled="{{busy}}">＋　创建我的家谱</button>
     <button wx:if="{{available || online}}" class="btn-soft create" bindtap="join" disabled="{{busy}}">受邀加入</button>
+    <button wx:if="{{signedIn}}" class="account" bindtap="receipts" disabled="{{busy}}">我的入谱申请 〉</button>
     <button wx:if="{{!online && !hasExample}}" class="btn-soft create" bindtap="example" disabled="{{busy}}">体验七代百人谱</button>
   </block>
   <block wx:if="{{!loading}}">

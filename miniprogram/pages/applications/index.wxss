@@ -1,0 +1,1 @@
+.pad{padding:30rpx}.actions{display:flex;gap:20rpx;margin-top:22rpx}.name{font:bold 38rpx var(--song)}.note{border-left:5rpx solid var(--red);padding:12rpx 18rpx;background:var(--accent-surface)}

@@ -48,6 +48,7 @@ Page({
     }catch(e){notifyError(e);await this.onShow()}
     finally{this.setData({busy:false})}
   },
+  review(){if(this.owner())wx.navigateTo({url:'/pages/applications/index'})},
   copy(){
     if(!this.owner()||!this.token||Date.parse(this.expiresAt)<=Date.now()){this.clear();return}
     wx.setClipboardData({data:this.token})

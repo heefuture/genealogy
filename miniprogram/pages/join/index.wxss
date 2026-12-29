@@ -1,1 +1,3 @@
 .pad{padding:32rpx}.btn-primary{margin-top:24rpx}.warn{color:var(--red)}.tag{display:inline-block}
+.note{display:block;background:var(--card);width:100%;height:180rpx;border:1rpx solid var(--line);border-radius:18rpx;padding:20rpx 22rpx;margin-top:24rpx;font-size:28rpx}
+.refresh{color:var(--red);padding:28rpx 0}

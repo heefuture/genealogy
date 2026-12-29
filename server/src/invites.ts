@@ -36,7 +36,9 @@ export async function invitation(db:PoolClient,raw:unknown,account:string,write:
   const {rows:[invite]}=await db.query(`SELECT i.id, i.family_id, i.expires_at AS "expiresAt",i.status
     FROM invitations i JOIN family_members m ON m.family_id=i.family_id AND m.account_id=i.issuer_id
     WHERE i.token_hash=$1 AND i.family_id=$2 AND m.role='owner' AND m.status='active'
-      AND i.expires_at>clock_timestamp() AND i.status='open'`+(write?' FOR UPDATE OF i':''),[digest,family])
+      AND i.expires_at>clock_timestamp() AND i.status='open'
+      AND NOT EXISTS (SELECT 1 FROM family_members old WHERE old.family_id=i.family_id
+        AND old.account_id=$3 AND old.removed_at>=i.created_at)`+(write?' FOR UPDATE OF i':''),[digest,family,account])
   if(!invite) unavailable()
   if((await db.query("SELECT 1 FROM family_members WHERE family_id=$1 AND account_id=$2 AND status='active'",
       [family,account])).rowCount) throw new ApiError(409,'ALREADY_MEMBER','你已经是本谱成员')
