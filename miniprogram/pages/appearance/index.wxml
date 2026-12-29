@@ -1,0 +1,16 @@
+<view class="page theme-{{theme}}">
+  <view class="title">{{name}}</view>
+  <view class="scope" wx:if="{{owner}}">
+    <button class="grow {{family?'':'on'}}" bindtap="personal">个人主题</button>
+    <button class="grow {{family?'on':''}}" bindtap="defaults">家族默认</button>
+  </view>
+  <view class="hint">{{family?'确认后只影响跟随家族的成员。':'点选立即保存，仅改变你在本谱中的显示。'}}</view>
+  <button class="panel row" wx:if="{{!family}}" data-id="follow" bindtap="choose">
+    <view class="grow">跟随家族<view class="muted">当前为{{base}}</view></view><text class="check" wx:if="{{saved==='follow'}}">✓</text>
+  </button>
+  <button class="panel row" wx:for="{{options}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">
+    <view class="swatch theme-{{item.id}}"><text>谱</text></view><text class="grow">{{item.label}}</text>
+    <text class="tag" wx:if="{{preview===item.id}}">预览中</text><text class="check" wx:if="{{saved===item.id}}">✓</text>
+  </button>
+  <view wx:if="{{preview}}" class="buttons"><button class="btn-soft" bindtap="defaults">取消</button><button class="btn-primary grow" bindtap="confirm" disabled="{{busy}}">设为家族默认</button></view>
+</view>

@@ -1,0 +1,1 @@
+.identity,.actions{display:flex;align-items:center;gap:22rpx}.identity{padding:48rpx 12rpx}.book{display:block;padding:20rpx 25rpx;color:#ffe2a5;background:var(--mark);font:bold 60rpx var(--song);border-radius:6rpx 16rpx 16rpx 6rpx;box-shadow:inset 10rpx 0 #54100e44}.editor{padding:28rpx}.actions{margin-top:24rpx}.hint{text-align:center;margin-top:54rpx}

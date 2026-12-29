@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "云谱",
+  "usingComponents": {
+    "t-loading": "../../miniprogram_npm/tdesign-miniprogram/loading/loading"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/start/index",
+    "pages/me/index",
+    "pages/appearance/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f8e8d3",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "云谱",
+    "backgroundColor": "#f5ead8"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

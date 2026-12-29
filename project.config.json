@@ -1,0 +1,22 @@
+{
+  "description": "云谱 · 私有家谱",
+  "appid": "touristappid",
+  "projectname": "yunpu-genealogy",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "miniprogram/",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "postcss": true,
+    "enhance": true,
+    "useCompilerPlugins": [
+      "typescript"
+    ],
+    "compileHotReLoad": true,
+    "ignoreUploadUnusedFiles": true
+  },
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  }
+}

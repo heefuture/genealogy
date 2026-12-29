@@ -1,0 +1,14 @@
+<view class="page theme-{{theme}}">
+  <view class="identity"><text class="book">谱</text><view class="grow"><view class="title">{{title}}</view><text class="muted">{{role}}　·　共 {{count}} 人</text></view></view>
+  <view class="section-label">我的家谱</view>
+  <view class="panel">
+    <button class="row" bindtap="switchFamily"><text class="grow">切换或创建家谱</text>〉</button>
+    <button class="row" bindtap="appearance"><text class="grow">主题换肤</text><text class="muted">{{caption}}</text>〉</button>
+    <button class="row" wx:if="{{owner}}" bindtap="rename"><text class="grow">修改家谱名称</text>〉</button>
+  </view>
+  <view wx:if="{{editing}}" class="panel editor">
+    <input class="input" maxlength="12" value="{{name}}" bindinput="input" placeholder="家谱名称" />
+    <view class="actions"><button class="btn-soft grow" bindtap="cancel">取消</button><button class="btn-primary grow" bindtap="save" disabled="{{busy}}">保存名称</button></view>
+  </view>
+  <view class="hint">{{modeLabel}}</view>
+</view>

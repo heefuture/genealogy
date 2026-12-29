@@ -27,3 +27,10 @@ uploads/
 private/
 *.db
 *.sqlite*
+project.private.config.json
+miniprogram/miniprogram_npm/
+miniprogram/config.local.ts
+miniprogram/assets/*.jpg
+cloudfunctions/*/dist/
+.wx-build/
+.cache/
