@@ -1,0 +1,132 @@
+<template name="card">
+  <button class="kin-card {{focused ? 'kin-current' : ''}}" bindtap="selectPerson" data-id="{{person.id}}" aria-label="{{person.name}}，{{person.label}}，{{focused ? '查看资料' : '换到此人'}}">
+    <view class="portrait {{person.initial.length > 1 ? 'short-code' : ''}}">{{person.initial}}</view>
+    <view class="kin-name">{{person.name}}</view>
+    <view class="kin-label">{{person.label}}</view>
+  </button>
+</template>
+
+<view class="page theme-{{theme}} home">
+  <view class="mast">
+    <image wx:if="{{theme === 'paper' || theme === 'jade'}}" class="land {{theme === 'jade' ? 'jade-land' : ''}}" mode="aspectFill" src="/assets/land.jpg" />
+    <image wx:else class="land triptych art-{{theme}}" src="/assets/landscapes.jpg" mode="scaleToFill" />
+    <view class="mist"></view>
+    <button class="family-name" bindtap="switchFamily" aria-label="切换家谱，当前{{familyName}}">
+      <text>{{familyName}}</text><view class="caret"></view>
+    </button>
+    <view class="meta">
+      <text>共 {{count}} 人</text>
+    </view>
+  </view>
+
+  <scroll-view class="body" scroll-y enhanced show-scrollbar="{{false}}" bindscrolltolower="more">
+    <view wx:if="{{!count}}" class="intro panel">
+      <view class="seal">家</view>
+      <view class="intro-title">从第一位家人开始</view>
+      <view class="intro-sub">{{canEdit ? '不必先找始祖，先记下自己或熟悉的长辈，之后随时补全亲属。' : '家谱已建好，等待修谱人录入第一位家人。'}}</view>
+      <block wx:if="{{canEdit}}">
+        <button class="btn-primary" bindtap="begin" data-mode="self">从我开始</button>
+        <button class="btn-soft" bindtap="begin" data-mode="first">从一位家人开始</button>
+      </block>
+    </view>
+    <view wx:else class="content">
+      <view class="toolbar">
+        <button wx:if="{{canBack}}" class="prev-person" aria-label="返回上一位" bindtap="prior"><view class="angle left"></view></button>
+        <view class="chart-heading">{{list ? '亲属列表' : '世系图'}}</view>
+        <button wx:if="{{away && !atMe}}" class="restore" bindtap="reset">返回初始图</button>
+        <view class="modes">
+          <button class="mode {{!list ? 'active' : ''}}" data-mode="tree" bindtap="toggle" aria-label="世系图">
+            <view class="tree-icon"><view></view></view>
+          </button>
+          <button class="mode {{list ? 'active' : ''}}" data-mode="list" bindtap="toggle" aria-label="亲属列表">
+            <view class="list-icon"><view></view></view>
+          </button>
+        </view>
+      </view>
+
+      <view wx:if="{{tree}}" class="chart">
+        <block wx:if="{{tree.parents.length}}">
+          <view class="kin-row">
+            <template is="card" data="{{person: tree.parents[0]}}" />
+            <view wx:if="{{tree.paired}}" class="bridge stem"><view></view></view>
+            <view wx:elif="{{tree.parents.length === 2}}" class="spacer"></view>
+            <template wx:if="{{tree.parents.length === 2}}" is="card" data="{{person: tree.parents[1]}}" />
+          </view>
+          <view class="connector">
+            <block wx:if="{{tree.parents.length === 2 && !tree.paired}}">
+              <view class="up west"></view><view class="up east"></view><view class="bar"></view>
+            </block>
+            <block wx:else>
+              <view class="up"></view><view wx:if="{{tree.spouse}}" class="bar bend"></view>
+            </block>
+            <view class="down {{tree.spouse ? 'west' : ''}}"></view>
+          </view>
+        </block>
+
+        <view class="kin-row">
+          <template is="card" data="{{person: tree.focus, focused: true}}" />
+          <view wx:if="{{tree.spouse}}" class="bridge {{tree.joint ? 'stem' : ''}}"><view></view></view>
+          <template wx:if="{{tree.spouse}}" is="card" data="{{person: tree.spouse}}" />
+        </view>
+
+        <block wx:if="{{tree.children.length}}">
+          <view class="connector">
+            <view class="up {{tree.spouse && !tree.joint ? 'west' : ''}}"></view>
+            <block wx:if="{{tree.children.length === 2}}">
+              <view class="bar"></view><view class="down west"></view><view class="down east"></view>
+            </block>
+            <block wx:else>
+              <view wx:if="{{tree.spouse && !tree.joint}}" class="bar bend"></view><view class="down"></view>
+            </block>
+          </view>
+          <view class="kin-row">
+            <template is="card" data="{{person: tree.children[0]}}" />
+            <view wx:if="{{tree.children.length === 2}}" class="spacer"></view>
+            <template wx:if="{{tree.children.length === 2}}" is="card" data="{{person: tree.children[1]}}" />
+          </view>
+          <view wx:if="{{tree.otherChildren}}" class="child-pages">
+            <button class="page-angle" disabled="{{!tree.prev}}" bindtap="flip" data-direction="prev" aria-label="上一组子女"><view class="angle left"></view></button>
+            <button class="see-more" bindtap="toggle" data-mode="list">还有 {{tree.otherChildren}} 位子女 · 查看列表</button>
+            <button class="page-angle" disabled="{{!tree.next}}" bindtap="flip" data-direction="next" aria-label="下一组子女"><view class="angle"></view></button>
+          </view>
+        </block>
+        <button wx:if="{{tree.otherMates}}" class="see-more" bindtap="toggle" data-mode="list">其余 {{tree.otherMates}} 位配偶 · 查看列表</button>
+      </view>
+
+      <view wx:if="{{relatives}}" class="panel kin-list">
+        <button class="kin-item selected" bindtap="showProfile" data-id="{{relatives.focus.id}}">
+          <view class="portrait">{{relatives.focus.initial}}</view>
+          <view class="item-info">
+            <view class="item-name">{{relatives.focus.name}}</view>
+            <view class="item-desc">{{relatives.focus.gen}} · {{relatives.focus.no}}</view>
+          </view>
+          <text class="relation">当前人物</text><view class="angle"></view>
+        </button>
+        <view wx:if="{{!relatives.rows.length}}" class="list-note">尚未添加亲属</view>
+        <view wx:for="{{relatives.rows}}" wx:key="id" class="kin-item">
+          <button class="item-main" data-id="{{item.id}}" bindtap="showProfile">
+            <view class="portrait">{{item.initial}}</view>
+            <view class="item-info">
+              <view class="item-name">{{item.name}}<text class="tag" wx:if="{{item.me}}">我</text></view>
+              <view class="item-desc">{{item.gen}} · {{item.no}}</view>
+            </view>
+            <text class="relation">{{item.label}}</text>
+          </button>
+          <button class="locate" bindtap="selectPerson" data-id="{{item.id}}" aria-label="以{{item.name}}为中心">定位</button>
+        </view>
+        <button wx:if="{{relatives.remaining}}" class="see-more" bindtap="more">加载更多 · 余 {{relatives.remaining}} 位</button>
+      </view>
+      <view class="actions">
+        <button class="btn-soft" bindtap="mine" disabled="{{busy}}">
+          <view wx:if="{{!away || !atMe}}" class="target"><view></view></view>
+          {{away && atMe ? '返回初始图' : '回到我'}}
+        </button>
+        <button class="btn-primary" bindtap="action" disabled="{{busy}}">{{canEdit ? '＋ 添加亲属' : '查看资料'}}</button>
+      </view>
+      <view wx:if="{{count === 1 && canEdit}}" class="step panel">
+        <view class="mark">续</view>
+        <view class="step-copy"><view>下一步，添加一位家人</view><text>从父母、配偶或子女开始，不必一次录完。</text></view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

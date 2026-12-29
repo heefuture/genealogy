@@ -1,7 +1,7 @@
 import { current, lastId, listFamilies, modeLabel, newFamily, notifyError, openFamily, requestId } from '../../core/session'
 import type { Summary } from '../../core/store'
 
-function enter() { wx.reLaunch({url:'/pages/me/index'}) }
+function enter() { wx.reLaunch({url:'/pages/home/index'}) }
 Page({
   data:{ families:[] as Summary[], loading:true, busy:false, creating:false, title:'我的家谱',
     token:'', modeLabel, problem:'', choosing:false, activeId:'' },

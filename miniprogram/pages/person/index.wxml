@@ -1,0 +1,51 @@
+<view class="page theme-{{theme}}">
+  <block wx:if="{{valid}}">
+    <view class="portrait">
+      <view class="avatar portrait-avatar">{{initial}}</view>
+      <view class="grow">
+        <view class="portrait-title">{{name}}<text wx:if="{{me}}" class="tag own">我</text></view>
+        <view class="meta muted">{{meta}}</view>
+      </view>
+      <button wx:if="{{editable}}" class="link" data-mode="edit" bindtap="openEditor">编辑</button>
+    </view>
+    <view class="panel">
+      <button class="row profile-row" bindtap="locate" disabled="{{busy}}">
+        <text>在谱中查看</text><text class="grow right muted">{{familyName}}</text><text class="arrow">›</text>
+      </button>
+    </view>
+    <view class="panel">
+      <view class="facts">
+        <view>{{status}}</view>
+        <view class="fact" wx:for="{{fields}}" wx:key="label">
+          <text class="muted key">{{item.label}}</text>
+          <text class="grow">{{item.text}}</text>
+        </view>
+      </view>
+      <button wx:if="{{editable && count}}" class="row profile-row manage" data-mode="manage" bindtap="openEditor">
+        <text>管理亲属关系</text><text class="grow right muted">更换或解除</text><text class="arrow">›</text>
+      </button>
+    </view>
+    <view class="section-label section-head">
+      <text>直系亲属与配偶</text>
+      <button wx:if="{{editable}}" class="link" data-mode="add" bindtap="openEditor">＋ 添加亲属</button>
+    </view>
+    <view class="panel">
+      <button wx:for="{{rows}}" wx:key="id" class="row profile-row" data-id="{{item.id}}" bindtap="openRelative">
+        <view class="avatar">{{item.initial}}</view>
+        <view class="grow"><view>{{item.name}}</view><view class="meta muted">{{item.meta}}</view></view>
+        <text class="muted">{{item.term}}</text><text class="arrow">›</text>
+      </button>
+      <button wx:if="{{count > rows.length}}" class="link more" bindtap="more">加载更多 · 余 {{count - rows.length}} 人</button>
+      <view wx:if="{{!count}}" class="facts muted">尚未添加亲属</view>
+    </view>
+    <view class="panel">
+      <button class="row profile-row" bindtap="bookmark" disabled="{{busy}}">
+        <text>{{me ? '取消「我」书签' : '设为我'}}</text><text class="grow right muted">仅自己可见</text><text class="arrow">›</text>
+      </button>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="hint">人物不存在或已切换家谱，请重新选择。</view>
+    <button class="btn-soft" bindtap="home">回到家谱</button>
+  </block>
+</view>

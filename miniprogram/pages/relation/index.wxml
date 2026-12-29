@@ -1,0 +1,71 @@
+<view class="page theme-{{theme}}">
+  <block wx:if="{{valid}}">
+    <view class="panel subject">
+      <view class="avatar">{{target.initial}}</view>
+      <view class="grow">
+        <view class="subject-name">{{target.name}}</view>
+        <view class="meta">{{target.meta}}</view>
+      </view>
+    </view>
+    <block wx:if="{{stage === 'add'}}">
+      <view class="section-label">为这位家人添加</view>
+      <view class="panel">
+        <button class="row action" data-kind="parents" bindtap="chooseKind">父母<text class="arrow">›</text></button>
+        <button class="row action" data-kind="mates" bindtap="chooseKind">配偶<text class="arrow">›</text></button>
+        <button class="row action" data-kind="children" bindtap="chooseKind">子女<text class="arrow">›</text></button>
+      </view>
+      <view class="hint">只建立你选中的关系。添加配偶后，可再逐一核对共同子女。</view>
+    </block>
+    <block wx:elif="{{stage === 'manage'}}">
+      <view class="section-label">选择要更换或解除的一条关系</view>
+      <view class="panel">
+        <button wx:for="{{existing}}" wx:key="id" class="row candidate" data-index="{{index}}" bindtap="change">
+          <view class="avatar">{{item.initial}}</view>
+          <view class="grow">
+            <view>{{item.name}}</view><view class="meta">{{item.meta}}</view>
+          </view>
+          <text class="muted">{{item.term}}</text><text class="arrow">›</text>
+        </button>
+        <button wx:if="{{total > existing.length}}" class="link" bindtap="more">加载更多 · 余 {{total - existing.length}} 人</button>
+        <view wx:if="{{!total}}" class="hint">尚未记录亲属关系</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="caption">
+        <text>{{old === null ? '添加' : '更换'}}{{kindName}}</text>
+        <button class="link" bindtap="previousStep" disabled="{{busy}}">重新选择</button>
+      </view>
+      <view wx:if="{{previous}}" class="prior">
+        <view class="meta">原{{kindName}}</view>
+        <view>{{previous.name}} · {{previous.meta}}</view>
+      </view>
+      <block wx:if="{{stage === 'change'}}">
+        <view class="hint">只调整这条关系，保留人物资料和其他亲属关系。</view>
+        <button class="btn-primary" bindtap="choose" disabled="{{busy}}">更换{{kindName}}</button>
+        <button class="btn-soft remove" bindtap="remove" disabled="{{busy}}">解除这条关系</button>
+      </block>
+      <block wx:else>
+        <input class="input" value="{{query}}" placeholder="搜索姓名、别名、支系或谱号" placeholder-class="muted" bindinput="input" confirm-type="search"/>
+        <button class="btn-soft create" bindtap="addNew" disabled="{{busy}}">＋ 新增一位家人</button>
+        <view class="section-label">选择本谱已有家人</view>
+        <view class="panel">
+          <button wx:for="{{rows}}" wx:key="id" class="row candidate" data-id="{{item.id}}" bindtap="select" disabled="{{busy}}">
+            <view class="avatar">{{item.initial}}</view>
+            <view class="grow">
+              <view>{{item.name}}</view>
+              <view class="meta">{{item.meta}}</view>
+              <view class="meta" wx:if="{{item.hint}}">{{item.hint}}</view>
+            </view>
+            <text class="arrow">›</text>
+          </button>
+          <view wx:if="{{!rows.length}}" class="absent muted">没有匹配的其他家人</view>
+          <button wx:if="{{remaining}}" class="link" bindtap="more">加载更多 · 余 {{remaining}} 人</button>
+        </view>
+      </block>
+    </block>
+  </block>
+  <block wx:else>
+    <view class="hint">家谱或权限已变化，请返回家谱重新核对。</view>
+    <button class="btn-soft" bindtap="home">回到家谱</button>
+  </block>
+</view>

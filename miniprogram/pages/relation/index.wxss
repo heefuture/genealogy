@@ -1,0 +1,13 @@
+.subject { display: flex; align-items: center; gap: 24rpx; padding: 32rpx; }
+.subject-name { font: bold 40rpx/1.4 var(--song); color: var(--ink); }
+.meta { margin-top: 4rpx; font-size: 25rpx; color: var(--muted); }
+.caption, .action { display: flex; justify-content: space-between; align-items: center; }
+.caption { margin-top: 16rpx; font-weight: 600; }
+.action, .candidate { width: 100%; text-align: left; }
+.candidate { justify-content: flex-start; }
+.arrow { color: var(--muted); font-size: 38rpx; }
+.link { color: var(--red); font-size: 27rpx; min-height: 84rpx; font-weight: normal; }
+.prior { padding: 18rpx 26rpx; border-radius: 12rpx; background: var(--accent-surface); margin-bottom: 18rpx; }
+.prior .meta { margin: 0 0 4rpx; }
+.remove, .create { margin-top: 22rpx; }
+.absent { padding: 40rpx 20rpx; text-align: center; font-size: 27rpx; }

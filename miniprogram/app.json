@@ -1,9 +1,25 @@
 {
   "pages": [
     "pages/start/index",
+    "pages/home/index",
+    "pages/directory/index",
+    "pages/person/index",
+    "pages/edit/index",
+    "pages/relation/index",
     "pages/me/index",
     "pages/appearance/index"
   ],
+  "tabBar": {
+    "backgroundColor": "#f8e8d3",
+    "color": "#756048",
+    "selectedColor": "#9b3425",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "家谱", "iconPath": "assets/tab-paper-0.png", "selectedIconPath": "assets/tab-paper-0-on.png" },
+      { "pagePath": "pages/directory/index", "text": "名录", "iconPath": "assets/tab-paper-1.png", "selectedIconPath": "assets/tab-paper-1-on.png" },
+      { "pagePath": "pages/me/index", "text": "我的", "iconPath": "assets/tab-paper-2.png", "selectedIconPath": "assets/tab-paper-2-on.png" }
+    ]
+  },
   "window": {
     "navigationBarBackgroundColor": "#f8e8d3",
     "navigationBarTextStyle": "black",

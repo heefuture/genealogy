@@ -1,0 +1,114 @@
+<view class="page theme-{{theme}}">
+  <block wx:if="{{!valid}}">
+    <view class="hint">家谱、资料或权限已变化，请返回家谱重新核对。</view>
+    <button class="btn-soft" bindtap="home">回到家谱</button>
+  </block>
+  <block wx:elif="{{duplicates.length}}">
+    <view class="title">谱中已有同名家人</view>
+    <view class="hint">请核对谱号、家长和支系。{{link ? '关联已有家人会保留原有资料，放弃这次填写的内容。' : '如果是不同的人，可以分别保留。'}}</view>
+    <view class="panel">
+      <view wx:for="{{duplicates}}" wx:key="id" class="row">
+        <view class="grow">
+          <view>{{item.name}}</view>
+          <view class="muted">{{item.meta}}</view>
+          <view class="muted" wx:if="{{item.hint}}">{{item.hint}}</view>
+        </view>
+        <button class="link" wx:if="{{item.canLink}}" bindtap="useExisting" data-id="{{item.id}}" disabled="{{busy}}">关联此人</button>
+      </view>
+      <button wx:if="{{remaining}}" class="link" bindtap="more">加载更多 · 余 {{remaining}} 人</button>
+    </view>
+    <button class="btn-primary" bindtap="revise" disabled="{{busy}}">返回修改</button>
+    <button class="btn-soft secondary" bindtap="save" disabled="{{busy}}">{{mode === 'edit' ? '保留同名并保存' : '仍然新建'}}</button>
+  </block>
+  <block wx:else>
+    <view class="heading">
+      <view class="heading-line">
+        <view class="title">{{heading}}</view>
+        <text wx:if="{{modeLabel}}" class="tag">{{modeLabel}}</text>
+      </view>
+      <view class="hint">{{note}}</view>
+    </view>
+    <view class="panel choices">
+      <view class="options">
+        <block wx:for="{{lives}}" wx:key="*this">
+          <button wx:if="{{mode !== 'self' || index === 0}}" class="opt {{!blocked && draft.life === item ? 'selected' : ''}}"
+            bindtap="life" data-value="{{item}}">{{item}}</button>
+        </block>
+      </view>
+      <button class="opt stop {{blocked ? 'selected' : ''}}" bindtap="life" data-value="blocked">未成年或无法确认成年</button>
+    </view>
+    <block wx:if="{{blocked}}">
+      <view class="hint">暂不能录入未成年或无法确认成年的人物，也请不要用代号代录。可以先记录其他已确认成年的家人。</view>
+    </block>
+    <block wx:else>
+      <view wx:if="{{draft.life === '待考'}}" class="hint">只在已确认成年、在世情况待考时使用。暂以「{{placeholder}}」记录，保留已核实的关系。</view>
+      <view class="panel">
+        <block wx:if="{{draft.life !== '待考'}}">
+          <view class="row">
+            <text class="key">姓名或称呼</text>
+            <input class="grow" value="{{draft.name}}" bindinput="input" data-field="name" maxlength="16" placeholder-class="muted" placeholder="如 林秀兰、外婆"/>
+          </view>
+          <view class="row">
+            <text class="key">别名</text>
+            <input class="grow" value="{{draft.alias}}" bindinput="input" data-field="alias" maxlength="16" placeholder-class="muted" placeholder="曾用名、乳名等"/>
+          </view>
+        </block>
+        <view class="row">
+          <text class="key">性别</text>
+          <view class="grow options">
+            <button wx:for="{{sexes}}" wx:key="*this" class="opt {{draft.sex === item ? 'selected' : ''}}" bindtap="sex" data-value="{{item}}">{{item}}</button>
+          </view>
+        </view>
+        <view class="row">
+          <text class="key">世次</text>
+          <input type="number" class="grow" value="{{draft.gen}}" bindinput="input" data-field="gen" maxlength="3" placeholder-class="muted" placeholder="如 3，不详可留空"/>
+        </view>
+      </view>
+      <block wx:if="{{draft.life !== '待考'}}">
+        <view class="hint">姓名、称呼和别名在本谱内可见。只填别名时以别名展示，都留空时显示「{{placeholder}}」。</view>
+        <view class="panel">
+          <button class="row" bindtap="expand">
+            <text class="grow">更多资料</text>
+            <text class="muted">{{expanded ? '收起 －' : '生卒、支系、简介 ＋'}}</text>
+          </button>
+          <block wx:if="{{expanded}}">
+            <view class="row">
+              <text class="key">出生年</text>
+              <input class="grow" value="{{draft.birth}}" bindinput="input" data-field="birth" maxlength="5" placeholder-class="muted" placeholder="如 约1930、待考"/>
+            </view>
+            <picker class="picker" range="{{months}}" value="{{draft.month || 0}}" bindchange="month">
+              <view class="row"><text class="key">出生月</text><text class="grow">{{months[draft.month || 0]}}</text><text class="muted">›</text></view>
+            </picker>
+            <picker wx:if="{{draft.life === '在世'}}" class="picker" range="{{scopes}}" value="{{draft.birthScope === scopes[0] ? 0 : 1}}" bindchange="scope">
+              <view class="row"><text class="key">年月可见</text><text class="grow">{{draft.birthScope}}</text><text class="muted">›</text></view>
+            </picker>
+            <view wx:else class="row ruled">
+              <text class="key">去世年</text>
+              <input class="grow" value="{{draft.death}}" bindinput="input" data-field="death" maxlength="5" placeholder-class="muted" placeholder="如 2015、待考"/>
+            </view>
+            <view class="row ruled">
+              <text class="key">支系</text>
+              <input class="grow" value="{{draft.branch}}" bindinput="input" data-field="branch" maxlength="16" placeholder-class="muted" placeholder="如 东房"/>
+            </view>
+            <view class="row">
+              <text class="key">资料来源</text>
+              <input class="grow" value="{{draft.source}}" bindinput="input" data-field="source" maxlength="60" placeholder-class="muted" placeholder="如 家人口述、旧谱"/>
+            </view>
+            <view class="row bio">
+              <text class="key">简介</text>
+              <textarea class="grow" value="{{draft.bio}}" bindinput="input" data-field="bio" maxlength="150" placeholder-class="muted" placeholder="简述生平，150 字以内" cursor-spacing="24"/>
+            </view>
+          </block>
+        </view>
+        <view wx:if="{{expanded}}" class="hint">填写月份需同时填写出生年。{{draft.life === '已故' ? '生卒年月对本谱成员可见。' : ''}}请勿录入身份证号、电话等敏感信息。</view>
+      </block>
+      <checkbox-group bindchange="confirmAdult">
+        <label class="consent">
+          <checkbox value="adult" checked="{{draft.adult}}" color="#9b3425"/>
+          <text>{{mode === 'self' ? '本人已成年，同意在本谱展示所填资料。' : '已确认这位家人成年，并有权在本谱录入和展示所填资料。'}}</text>
+        </label>
+      </checkbox-group>
+      <button class="btn-primary" disabled="{{busy}}" loading="{{busy}}" bindtap="save">{{link ? '核对并关联' : '保存资料'}}</button>
+    </block>
+  </block>
+</view>

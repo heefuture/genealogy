@@ -1,0 +1,41 @@
+<view class="page theme-{{theme}} directory">
+  <view class="search">
+    <view class="lens"></view>
+    <input class="grow search-box" placeholder="搜索姓名、别名、支系或谱号" placeholder-class="muted" confirm-type="search" value="{{query}}" bindinput="search" maxlength="48" />
+    <button wx:if="{{query}}" class="clear" bindtap="clear" aria-label="清空搜索">×</button>
+  </view>
+  <view class="summary">
+    <button class="switch" bindtap="choose" aria-label="切换家谱，当前{{familyName}}">
+      <text class="family-name">{{familyName}}</text><view class="chevron"></view>
+    </button>
+    <text>· {{query ? '找到' : '共'}} {{matches.total}} 人</text>
+    <button wx:if="{{role && role !== 'member'}}" class="create" bindtap="add">＋ 新增人物</button>
+  </view>
+
+  <scroll-view class="scroller" scroll-y enhanced scroll-top="{{top}}" bindscroll="scrolled" bindscrolltolower="more" show-scrollbar="{{false}}">
+    <view wx:if="{{matches.rows.length}}" class="panel results">
+      <view class="entry" wx:for="{{matches.rows}}" wx:key="id">
+        <button class="profile grow" bindtap="profile" data-id="{{item.id}}" aria-label="查看{{item.name}}，{{item.no}}">
+          <view class="avatar {{item.initial.length > 1 ? 'short-code' : ''}}">{{item.initial}}</view>
+          <view class="grow">
+            <view class="display-name">{{item.name}}<text wx:if="{{item.me}}" class="tag">我</text></view>
+            <view class="meta">{{item.gen}} · {{item.no}}</view>
+            <view wx:if="{{item.hint}}" class="meta">{{item.hint}}</view>
+          </view>
+        </button>
+        <button class="locate" data-id="{{item.id}}" bindtap="locate" aria-label="在谱中定位{{item.name}}，{{item.no}}">定位</button>
+      </view>
+      <button wx:if="{{matches.remaining}}" class="more" bindtap="more">加载更多 · 余 {{matches.remaining}} 人</button>
+    </view>
+    <view wx:elif="{{count}}" class="panel empty">
+      <view class="empty-title">未找到匹配的家人</view>
+      <view class="hint">可以只输入名字中的一个字，或试试别名。</view>
+      <button class="btn-soft" bindtap="clear">查看全部 {{count}} 人</button>
+    </view>
+    <view wx:else class="panel empty">
+      <view class="empty-title">名录还是空的</view>
+      <view class="hint">{{role === 'member' ? '等待修谱人录入第一位家人。' : '还不清楚亲属关系也可以先建一张人物卡，之后再关联家人。'}}</view>
+      <button wx:if="{{role && role !== 'member'}}" class="btn-primary" bindtap="add">录入第一位家人</button>
+    </view>
+  </scroll-view>
+</view>

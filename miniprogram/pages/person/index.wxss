@@ -1,0 +1,20 @@
+.portrait, .section-head { display: flex; align-items: center; justify-content: space-between; }
+.portrait { padding: 30rpx 8rpx; gap: 26rpx; }
+.portrait .portrait-avatar {
+  flex: none; width: 146rpx; height: 146rpx; border-radius: 36rpx;
+  border: 5rpx solid var(--card); box-shadow: 0 6rpx 16rpx rgba(72,43,16,.12);
+  font-size: 56rpx;
+}
+.portrait-title { font: bold 46rpx/1.35 var(--song); word-break: break-all; }
+.own { margin-left: 10rpx; vertical-align: middle; }
+.meta { margin-top: 6rpx; font-size: 25rpx; }
+.link { color: var(--red); min-height: 76rpx; font-size: 28rpx; flex: none; padding: 0 8rpx; }
+.profile-row { width: 100%; text-align: left; justify-content: flex-start; word-break: break-all; }
+.profile-row .muted { font-size: 25rpx; }
+.right { text-align: right; }
+.arrow { font-size: 39rpx; color: var(--muted); }
+.facts { padding: 24rpx 30rpx; font-size: 28rpx; }
+.fact { display: flex; margin-top: 10rpx; line-height: 1.7; white-space: pre-wrap; word-break: break-all; }
+.key { flex: none; width: 100rpx; }
+.manage, .more { border-top: 1rpx solid var(--line); }
+.more { width: 100%; }

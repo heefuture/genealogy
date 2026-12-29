@@ -31,6 +31,7 @@ project.private.config.json
 miniprogram/miniprogram_npm/
 miniprogram/config.local.ts
 miniprogram/assets/*.jpg
+miniprogram/assets/tab-*.png
 cloudfunctions/*/dist/
 .wx-build/
 .cache/

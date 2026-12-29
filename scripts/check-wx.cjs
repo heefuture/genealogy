@@ -8,6 +8,10 @@ const json = file => JSON.parse(read(file+'.json'))
 const app = json('app')
 const templates = new Set()
 const tabs = (app.tabBar?.list || []).map(entry=>entry.pagePath)
+for (const entry of app.tabBar?.list || []) {
+  read(entry.iconPath)
+  read(entry.selectedIconPath)
+}
 for (const tab of tabs) assert(app.pages.includes(tab), '未注册的 tab '+tab)
 function inspect(stem,page) {
   const file = stem + '.wxml'

@@ -1,6 +1,6 @@
 import { current, themeOf, apply, notifyError } from '../../core/session'
 import { Theme, themes } from '../../core/model'
-import { themeNames } from '../../core/palette'
+import { paintBars, themeNames } from '../../core/palette'
 
 Page({
   data:{ name:'',owner:false,family:false,theme:'paper' as Theme,saved:'',preview:'',base:'',busy:false,
@@ -10,6 +10,7 @@ Page({
     const f=current()
     if(!f){wx.reLaunch({url:'/pages/start/index'});return}
     const saved=family?f.defaultTheme:f.themeOverride||'follow'
+    paintBars(family?f.defaultTheme:themeOf(f))
     this.setData({name:f.name,owner:f.role==='owner',family,theme:family?f.defaultTheme:themeOf(f),base:themeNames[f.defaultTheme],saved,preview:''})
   },
   personal(){if(!this.data.busy)this.read(false)},
@@ -17,7 +18,7 @@ Page({
   async choose(e:WechatMiniprogram.TouchEvent){
     const id=e.currentTarget.dataset.id as Theme|'follow'
     if(this.data.family){
-      if(id!=='follow')this.setData({theme:id,preview:id===this.data.saved?'':id})
+      if(id!=='follow'&&!this.data.busy){paintBars(id);this.setData({theme:id,preview:id===this.data.saved?'':id})}
       return
     }
     if(this.data.busy||this.data.saved===id)return
