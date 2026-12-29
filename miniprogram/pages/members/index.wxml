@@ -1,6 +1,6 @@
 <view class="page theme-{{theme}}">
   <view class="title">{{name}}</view>
-  <view class="hint">成员按在线账号编号列出。账号与人物书签相互独立，调整权限只影响本谱。</view>
+  <view class="hint">称呼来自入谱申请，同名时请核对账号编号。调整权限只影响本谱。</view>
   <view wx:if="{{loading}}" class="hint">正在读取成员…</view>
   <view wx:elif="{{problem}}" class="panel message">
     <view class="hint">{{problem}}</view>
@@ -11,7 +11,7 @@
     <view class="panel">
       <view wx:for="{{rows}}" wx:key="accountId" class="member">
         <view class="summary">
-          <text class="grow">账号 {{item.accountId}}{{item.accountId === account ? '（我）' : ''}}</text>
+          <text class="grow">{{item.name ? item.name + ' · ' : ''}}账号 {{item.accountId}}{{item.accountId === account ? '（我）' : ''}}</text>
           <text class="tag">{{item.role === 'owner' ? '管理员' : item.role === 'editor' ? '修谱人' : '普通成员'}}</text>
         </view>
         <view class="actions" wx:if="{{item.role !== 'owner'}}">

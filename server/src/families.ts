@@ -215,6 +215,17 @@ async function change(db: PoolClient, family: string, account: string, body: Bod
   await record(db, k, family, members ? 'member.' + cmd.role : action, target, current.version + 1)
 }
 
+// Only shown to an owner. A self-reported name helps distinguish accounts, but
+// is never used as a person link, access decision, or transfer identifier.
+export async function roster(db:PoolClient, family:string) {
+  const {rows}=await db.query<{accountId:string;role:Role;name:string|null}>(`
+    SELECT m.account_id AS "accountId", m.role,
+      (SELECT i.applicant_name FROM invitations i WHERE i.family_id=m.family_id
+        AND i.applicant_id=m.account_id AND i.status='approved' ORDER BY i.id DESC LIMIT 1) AS name
+    FROM family_members m WHERE m.family_id=$1 AND m.status='active' ORDER BY m.account_id`,[family])
+  return rows.map(({accountId,role,name})=>name ? {accountId,role,name} : {accountId,role})
+}
+
 export function registerFamilies(app: FastifyInstance, pool: Pool,
   authenticate: (request: FastifyRequest) => Promise<string>, graph?: GraphAdapter) {
   const path = '/v1/families'
@@ -249,9 +260,7 @@ export function registerFamilies(app: FastifyInstance, pool: Pool,
     const family = id(object(request.params).id)
     return transaction(pool, false, async db => {
       if ((await access(db, family, account, false)).role !== 'owner') forbidden()
-      const {rows} = await db.query(`SELECT account_id AS "accountId",role FROM public.family_members
-        WHERE family_id=$1 AND status='active' ORDER BY account_id`, [family])
-      return rows
+      return roster(db,family)
     })
   })
 

@@ -50,7 +50,7 @@ Page({
     if (!f || f.version !== this.data.version) return this.onShow()
     this.setData({busy:true})
     try {
-      if (!await ask(title,'账号 '+row.accountId+' '+hint,'确认')) return
+      if (!await ask(title,(row.name ? row.name+' · ' : '')+'账号 '+row.accountId+' '+hint,'确认')) return
       if (this.family()?.version !== f.version) return
       await changeMember(row.accountId,role)
       wx.showToast({title:'成员权限已更新',icon:'success'})

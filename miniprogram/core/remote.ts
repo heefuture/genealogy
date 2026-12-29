@@ -3,7 +3,7 @@ import type { Family, Role } from './model'
 import type { Repository, Summary } from './store'
 import { developmentTarget, localOrigin, parseOrigin } from './server-check'
 
-export type Member = { accountId: string; role: Role }
+export type Member = { accountId: string; role: Role; name?: string }
 export type MemberChange = 'editor' | 'member' | 'removed'
 export interface OnlineRepository extends Repository {
   readonly accountId: string

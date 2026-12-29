@@ -22,7 +22,7 @@
         <view class="hint">每份家谱保留一位管理员。等对方确认接任后，你将转为普通成员，届时即可退出。</view>
         <view wx:if="{{state.candidates.length}}" class="panel">
           <button class="row" wx:for="{{state.candidates}}" wx:key="accountId" data-action="offer" data-candidate="{{item.accountId}}" bindtap="act" disabled="{{busy}}">
-            <view class="grow">账号 {{item.accountId}}<view class="muted">{{item.role === 'editor' ? '修谱人' : '普通成员'}}</view></view>
+            <view class="grow">{{item.name ? item.name + ' · ' : ''}}账号 {{item.accountId}}<view class="muted">{{item.role === 'editor' ? '修谱人' : '普通成员'}}</view></view>
             <text class="tag">邀请接任</text>
           </button>
         </view>

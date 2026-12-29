@@ -9,7 +9,7 @@ type State = {
   name:string
   version:number
   role:Role
-  candidates:{accountId:string; role:Role}[]
+  candidates:{accountId:string; role:Role; name?:string}[]
   pending:Offer|null
 }
 

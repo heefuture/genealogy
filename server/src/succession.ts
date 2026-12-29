@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Pool, PoolClient } from 'pg'
 import { ApiError } from './errors.js'
-import { access, forbidden, id, invalid, object, transaction } from './families.js'
+import { access, forbidden, id, invalid, object, roster, transaction } from './families.js'
 
 type Transfer = { id:string; from:string; to:string }
 
@@ -113,8 +113,7 @@ export function registerSuccession(app:FastifyInstance, pool:Pool,
       const name = await familyName(db,family)
       const transfer = await pending(db,family,actor)
       const candidates = role === 'owner' && !transfer
-        ? (await db.query(`SELECT account_id AS "accountId",role FROM public.family_members
-          WHERE family_id=$1 AND status='active' AND role<>'owner' ORDER BY account_id`,[family])).rows
+        ? (await roster(db,family)).filter(m=>m.role!=='owner')
         : []
       return {name,version,role,pending:transfer,candidates}
     })
