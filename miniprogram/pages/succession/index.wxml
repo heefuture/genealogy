@@ -1,0 +1,65 @@
+<view class="page theme-{{theme}}">
+  <view wx:if="{{loading}}" class="hint">正在核对本谱权限…</view>
+  <view wx:elif="{{problem}}" class="panel card">
+    <view class="hint">{{problem}}</view>
+    <button class="btn-soft" bindtap="onShow">重新读取</button>
+  </view>
+  <block wx:elif="{{state}}">
+    <view class="heading"><view class="seal">谱</view>
+      <view class="grow">
+        <view class="title">{{state.name}}</view>
+        <view class="muted">我的账号 {{account}} · {{state.role === 'owner' ? '管理员' : state.role === 'editor' ? '修谱人' : '普通成员'}}</view>
+      </view>
+    </view>
+    <block wx:if="{{state.role === 'owner'}}">
+      <view class="section-label">交接管理权</view>
+      <view wx:if="{{state.pending}}" class="panel card">
+        <view class="sub">等待账号 {{state.pending.to}} 确认</view>
+        <view class="hint">请对方在「我的」中查看交接。确认前，你仍是本谱管理员。</view>
+        <button class="btn-soft" data-action="withdraw" bindtap="act" disabled="{{busy}}">撤回交接</button>
+      </view>
+      <block wx:else>
+        <view class="hint">每份家谱保留一位管理员。等对方确认接任后，你将转为普通成员，届时即可退出。</view>
+        <view wx:if="{{state.candidates.length}}" class="panel">
+          <button class="row" wx:for="{{state.candidates}}" wx:key="accountId" data-action="offer" data-candidate="{{item.accountId}}" bindtap="act" disabled="{{busy}}">
+            <view class="grow">账号 {{item.accountId}}<view class="muted">{{item.role === 'editor' ? '修谱人' : '普通成员'}}</view></view>
+            <text class="tag">邀请接任</text>
+          </button>
+        </view>
+        <view wx:else class="panel card muted">尚无其他成员。请先邀请一位家人加入本谱。</view>
+      </block>
+      <view class="section-label">解散家谱</view>
+      <view class="panel card">
+        <view class="hint">所有成员将失去本谱访问权。其他家谱不受影响。</view>
+        <button wx:if="{{!dissolving}}" class="danger" bindtap="toggleForm" disabled="{{busy}}">解散本谱</button>
+        <block wx:else>
+          <label class="danger" for="confirm-name">输入完整谱名「{{state.name}}」以确认</label>
+          <input class="input field" id="confirm-name" maxlength="12" placeholder="输入家谱全名" disabled="{{busy}}" value="{{typed}}" bindinput="input" />
+          <view class="actions">
+            <button class="grow btn-soft" disabled="{{busy}}" bindtap="toggleForm">取消</button>
+            <button class="grow btn-primary" disabled="{{busy || typed !== state.name}}" data-action="dissolve" bindtap="act">继续解散</button>
+          </view>
+        </block>
+      </view>
+    </block>
+    <block wx:else>
+      <block wx:if="{{state.pending && state.pending.to === account}}">
+        <view class="section-label">管理权交接 · 待你确认</view>
+        <view class="panel card">
+          <view class="sub">账号 {{state.pending.from}} 邀请你接任</view>
+          <view class="hint">接任后，你将负责家谱管理、成员权限和入谱审批。原管理员转为普通成员。</view>
+          <view class="actions">
+            <button class="grow btn-soft" disabled="{{busy}}" data-action="decline" bindtap="act">婉拒</button>
+            <button class="grow btn-primary" disabled="{{busy}}" data-action="accept" bindtap="act">确认接任</button>
+          </view>
+        </view>
+      </block>
+      <view class="section-label">退出当前家谱</view>
+      <view class="panel card">
+        <view class="hint">退出后，你将失去本谱访问权。人物和亲属关系仍然保留。要再次加入，需重新申请。</view>
+        <button class="btn-soft" disabled="{{busy}}" data-action="leave" bindtap="act">退出家谱</button>
+      </view>
+    </block>
+    <button class="refresh muted" bindtap="onShow" disabled="{{busy}}">刷新交接状态</button>
+  </block>
+</view>

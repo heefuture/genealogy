@@ -5,20 +5,31 @@
     <button wx:if="{{count}}" class="row" bindtap="profile"><text class="grow">我的人物书签</text><text class="muted">{{bookmark || '去名录设置'}}</text>〉</button>
     <button class="row" bindtap="switchFamily"><text class="grow">切换或创建家谱</text>〉</button>
     <button class="row" bindtap="appearance"><text class="grow">主题换肤</text><text class="muted">{{caption}}</text>〉</button>
-    <button class="row" wx:if="{{online && owner}}" bindtap="collaborate" data-page="invite"><text class="grow">邀请家人</text>〉</button>
-    <button class="row" wx:if="{{online && owner}}" bindtap="collaborate" data-page="applications"><text class="grow">入谱审批</text>〉</button>
-    <button class="row" wx:if="{{online}}" bindtap="collaborate" data-page="suggestions"><text class="grow">我的建议</text>〉</button>
-    <button class="row" wx:if="{{online && canReview}}" bindtap="collaborate" data-page="review"><text class="grow">核对建议</text>〉</button>
-    <button class="row" wx:if="{{online && owner}}" bindtap="members"><text class="grow">成员管理</text>〉</button>
+
     <button class="row" wx:if="{{owner}}" bindtap="rename"><text class="grow">修改家谱名称</text>〉</button>
   </view>
   <view wx:if="{{editing}}" class="panel editor">
     <input class="input" maxlength="12" value="{{name}}" bindinput="input" placeholder="家谱名称" />
     <view class="actions"><button class="btn-soft grow" bindtap="cancel">取消</button><button class="btn-primary grow" bindtap="save" disabled="{{busy}}">保存名称</button></view>
   </view>
+  <block wx:if="{{online}}">
+    <view class="section-label">协作修谱</view>
+    <view class="panel">
+    <button class="row" wx:if="{{online && owner}}" bindtap="collaborate" data-page="invite"><text class="grow">邀请家人</text>〉</button>
+    <button class="row" wx:if="{{online && owner}}" bindtap="collaborate" data-page="applications"><text class="grow">入谱审批</text>〉</button>
+    <button class="row" wx:if="{{online}}" bindtap="collaborate" data-page="suggestions"><text class="grow">我的建议</text>〉</button>
+    <button class="row" wx:if="{{online && canReview}}" bindtap="collaborate" data-page="review"><text class="grow">核对建议</text>〉</button>
+    <button class="row" wx:if="{{online && owner}}" bindtap="members"><text class="grow">成员管理</text>〉</button>
+      <button class="row" bindtap="collaborate" data-page="succession">
+        <text class="grow">{{owner ? '管理权交接与解散' : '退出与管理权'}}</text>
+        <text class="tag" wx:if="{{successor}}">待确认接任</text>〉
+      </button>
+    </view>
+  </block>
   <block wx:if="{{available || online}}">
     <view class="section-label">{{online ? '在线账号 · 编号 ' + account : '在线家谱'}}</view>
     <view class="panel">
+      <button wx:if="{{online}}" class="row" bindtap="applications"><text class="grow">我的入谱申请</text>〉</button>
       <button class="row" bindtap="changeMode" disabled="{{busy}}"><text class="grow">{{online ? '退出登录，返回本机练习' : '使用微信登录'}}</text>〉</button>
     </view>
   </block>

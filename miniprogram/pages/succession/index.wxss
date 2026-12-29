@@ -1,0 +1,11 @@
+.heading,.actions{display:flex;align-items:center;gap:20rpx}
+.heading{margin:22rpx 0 42rpx}
+.seal{border:3rpx double var(--red);color:var(--red);width:88rpx;height:88rpx;line-height:82rpx;text-align:center;font:bold 54rpx/82rpx var(--song);border-radius:14rpx}
+.title{margin-bottom:7rpx}
+.card{padding:28rpx}
+.card>.hint:first-child{margin-top:0}
+.sub{font:600 34rpx/1.6 var(--song)}
+.danger{font-size:28rpx}
+button.danger,.refresh{padding:20rpx 0;width:100%}
+.refresh{margin-top:22rpx}
+.actions{margin-top:22rpx}

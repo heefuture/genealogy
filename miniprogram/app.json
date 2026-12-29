@@ -15,6 +15,7 @@
     "pages/applications/index",
     "pages/suggestions/index",
     "pages/review/index",
+    "pages/succession/index",
     "pages/server-check/index"
   ],
   "tabBar": {
