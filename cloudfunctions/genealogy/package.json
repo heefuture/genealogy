@@ -1,0 +1,10 @@
+{
+  "name": "genealogy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "一树家人 · 微信云函数入口",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "4.0.3"
+  }
+}

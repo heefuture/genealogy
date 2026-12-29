@@ -8,6 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "cloud:install": "npm ci --prefix cloudfunctions/genealogy --ignore-scripts --no-fund --no-audit",
+    "cloud:check": "node scripts/check-cloud.cjs",
     "prepare:wx": "node scripts/prepare-wx.cjs",
     "test": "tsx --test tests/*.test.ts",
     "test:prototype": "node --test prototype/*.test.js",

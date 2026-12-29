@@ -1,0 +1,5 @@
+.title{margin:32rpx 0 18rpx}
+.probe{padding:34rpx;margin:28rpx 0}
+.input{margin:14rpx 0 30rpx}
+.result{margin:26rpx 0 0;color:var(--red)}
+.ok{color:#28594f}

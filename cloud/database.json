@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "collections": [
+    {
+      "name": "users",
+      "unique": [
+        [
+          "appId",
+          "openId"
+        ]
+      ],
+      "indexes": []
+    },
+    {
+      "name": "families",
+      "unique": [],
+      "indexes": []
+    },
+    {
+      "name": "family_members",
+      "unique": [
+        [
+          "familyId",
+          "accountId"
+        ]
+      ],
+      "indexes": [
+        [
+          "accountId",
+          "status"
+        ],
+        [
+          "familyId",
+          "status",
+          "role"
+        ]
+      ]
+    },
+    {
+      "name": "persons",
+      "unique": [
+        [
+          "familyId",
+          "number"
+        ]
+      ],
+      "indexes": [
+        [
+          "familyId",
+          "displayName"
+        ],
+        [
+          "familyId",
+          "branch"
+        ]
+      ]
+    },
+    {
+      "name": "relations",
+      "unique": [
+        [
+          "familyId",
+          "kind",
+          "fromId",
+          "toId"
+        ]
+      ],
+      "indexes": [
+        [
+          "familyId",
+          "fromId"
+        ],
+        [
+          "familyId",
+          "toId"
+        ]
+      ]
+    },
+    {
+      "name": "operation_logs",
+      "unique": [],
+      "indexes": [
+        [
+          "familyId",
+          "createdAt"
+        ]
+      ]
+    },
+    {
+      "name": "request_records",
+      "unique": [
+        [
+          "accountId",
+          "action",
+          "scope",
+          "requestId"
+        ]
+      ],
+      "indexes": [
+        [
+          "expiresAt"
+        ]
+      ]
+    }
+  ]
+}

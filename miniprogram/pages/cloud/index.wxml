@@ -1,0 +1,11 @@
+<view wx:if="{{available}}" class="page theme-paper">
+  <view class="title">云端连接检查</view>
+  <view class="hint">仅用于微信开发者工具。检查时会调用 genealogy 云函数，核对微信调用身份。不会上传本机家谱或读写数据库。</view>
+  <view class="panel probe">
+    <label for="env">开发环境 ID</label>
+    <input id="env" class="input" value="{{env}}" bindinput="input" placeholder="从云开发控制台复制环境 ID" maxlength="64" disabled="{{busy}}" bindconfirm="check" confirm-type="done" />
+    <button class="btn-primary" bindtap="check" disabled="{{busy || !env}}" loading="{{busy}}">{{busy ? '正在检查' : '检查连接'}}</button>
+    <view wx:if="{{message}}" class="hint result {{status === 'ready' ? 'ok' : ''}}">{{message}}</view>
+  </view>
+  <button class="btn-soft" bindtap="home">返回家谱</button>
+</view>

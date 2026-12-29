@@ -4,6 +4,18 @@
   "projectname": "yunpu-genealogy",
   "compileType": "miniprogram",
   "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {
+          "name": "云端连接检查",
+          "pathName": "pages/cloud/index",
+          "query": ""
+        }
+      ]
+    }
+  },
   "setting": {
     "es6": true,
     "minified": true,
