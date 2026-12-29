@@ -1,4 +1,5 @@
 import type { Pool } from 'pg'
+import { registerReview } from './review.js'
 import { registerSuggestions } from './suggestions.js'
 import { registerApplications } from './applications.js'
 import { registerInvites } from './invites.js'
@@ -16,5 +17,6 @@ export function buildApi(pool: Pool, migrations: Migration[], provider: Identity
   registerInvites(app,pool,authenticate)
   registerApplications(app,pool,authenticate)
   registerSuggestions(app,pool,authenticate)
+  registerReview(app,pool,authenticate)
   return app
 }

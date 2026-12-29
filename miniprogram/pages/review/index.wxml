@@ -1,0 +1,65 @@
+<view class="page theme-{{theme}}">
+  <view class="title">{{familyName}}</view>
+  <view wx:if="{{notice}}" class="note">{{notice}}</view>
+  <view wx:if="{{loading}}" class="hint">正在核对本谱最新资料…</view>
+  <view wx:elif="{{problem}}" class="panel paper">
+    <view class="hint">{{problem}}</view>
+    <button class="btn-soft" bindtap="load" disabled="{{busy}}">重新读取</button>
+  </view>
+  <block wx:else>
+    <view class="toggle">
+      <button class="grow {{history?'':'chosen'}}" data-tab="pending" bindtap="tab">待核对 · {{pending}}</button>
+      <button class="grow {{history?'chosen':''}}" data-tab="history" bindtap="tab">处理记录</button>
+    </view>
+    <view class="panel paper muted" wx:if="{{!items.length}}">{{history ? '尚无处理记录。' : '本谱暂无待核对的建议。'}}</view>
+    <view class="panel paper" wx:for="{{items}}" wx:key="id">
+      <view class="heading"><view class="grow subtitle">{{item.target}}</view><text class="tag">{{item.state}}</text></view>
+      <view class="muted">{{item.fieldLabel}}更正 · 建议 {{item.id}}</view>
+      <view class="muted">{{item.mine ? '我' : '账号 ' + item.authorId}} 提交 · {{item.date}}</view>
+      <view class="compare">
+        <view class="grow"><view class="muted">原记录</view>{{item.before}}</view>
+        <text class="arrow">›</text>
+        <view class="grow accent"><view class="muted">建议改为</view>{{item.proposed}}</view>
+      </view>
+      <view class="basis">核对依据　{{item.evidence}}</view>
+      <button class="link" data-index="{{index}}" bindtap="view" disabled="{{busy}}">查看当前资料 〉</button>
+      <view wx:if="{{history}}" class="note">
+        <view>回执 {{item.receipt}} · {{item.reviewerId ? '处理人 ' + item.reviewerId : '系统关闭'}}</view>
+        <view wx:if="{{item.reason}}">驳回原因　{{item.reason}}</view>
+      </view>
+      <view wx:elif="{{item.mine}}" class="hint">自己的建议需由其他修谱人核对。</view>
+      <button class="btn-soft start" wx:elif="{{chosen!==item.id}}" bindtap="open" data-index="{{index}}" disabled="{{busy}}">核对与处理</button>
+      <block wx:else>
+        <view wx:if="{{item.stale}}" class="note">原记录已变化，请重新核对。<view>当前{{item.fieldLabel}}　{{item.current}}</view></view>
+        <view class="hint" wx:if="{{!item.canAccept}}">这条建议已无法直接应用。请核实当前记录，驳回时说明原因。</view>
+        <block wx:if="{{declining}}">
+          <textarea class="input field" maxlength="100" placeholder="请说明驳回原因，提交人将看到这段话" value="{{reason}}" disabled="{{busy}}" bindinput="reason" placeholder-class="muted"/>
+          <view class="actions">
+            <button class="btn-soft grow" bindtap="reject" disabled="{{busy}}">返回</button>
+            <button class="btn-primary grow" bindtap="decide" data-decision="reject" loading="{{busy}}" disabled="{{busy}}">确认驳回</button>
+          </view>
+        </block>
+        <block wx:else>
+          <checkbox-group wx:if="{{item.canAccept && item.stale}}" bindchange="recheck">
+            <label class="consent"><checkbox value="ok" checked="{{rechecked}}" disabled="{{busy}}"/>已重新核对当前记录</label>
+          </checkbox-group>
+          <block wx:if="{{item.canAccept && item.duplicate}}">
+            <view class="note">
+              <view>本谱已有同名家人</view>
+              <view wx:for="{{duplicates}}" wx:for-item="dup" wx:key="id">{{dup.label}} {{dup.hint}}</view>
+            </view>
+            <checkbox-group bindchange="confirmName">
+              <label class="consent"><checkbox value="ok" checked="{{keepName}}" disabled="{{busy}}"/>确认是不同的人，保留同名</label>
+            </checkbox-group>
+          </block>
+          <view class="actions">
+            <button class="btn-soft grow" bindtap="reject" disabled="{{busy}}">驳回建议</button>
+            <button wx:if="{{item.canAccept}}" class="btn-primary grow" bindtap="decide" data-decision="accept" loading="{{busy}}" disabled="{{busy || (item.stale && !rechecked) || (item.duplicate && !keepName)}}">采纳建议</button>
+          </view>
+          <button class="link" bindtap="close" disabled="{{busy}}">暂不处理</button>
+        </block>
+      </block>
+    </view>
+    <button wx:if="{{total>items.length}}" class="btn-soft" bindtap="more">加载更多 · 余 {{total-items.length}} 条</button>
+  </block>
+</view>
