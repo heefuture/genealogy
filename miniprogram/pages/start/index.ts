@@ -4,9 +4,14 @@ import type { Summary } from '../../core/store'
 function enter() { wx.reLaunch({url:'/pages/home/index'}) }
 Page({
   data:{ families:[] as Summary[], loading:true, busy:false, creating:false, title:'我的家谱',
+    navHeight:88, backTop:44, keyboard:0, valid:true,
     token:'', modeLabel, problem:'', choosing:false, activeId:'', hasExample:false },
+  viewportHeight:0,
+  keyboardHeight:0,
   onLoad(options) {
-    this.setData({choosing: options.choose === '1'})
+    const capsule = wx.getMenuButtonBoundingClientRect()
+    const top = wx.getWindowInfo().statusBarHeight
+    this.setData({choosing: options.choose === '1', backTop:top, navHeight: Math.max(top+44,capsule.bottom+6)})
     this.refresh()
   },
   async refresh() {
@@ -22,14 +27,43 @@ Page({
     } catch(e) { this.setData({problem:e instanceof Error ? e.message : '读取家谱失败'}) }
     finally { this.setData({loading:false}) }
   },
-  showForm() { this.setData({creating:true, title:'我的家谱',token:requestId()}) },
-  cancel() { if(!this.data.busy)this.setData({creating:false}) },
-  input(e: WechatMiniprogram.Input) { this.setData({title:e.detail.value,token:requestId()}) },
+  back() { if (!this.data.busy) wx.navigateBack() },
+  showForm() {
+    if (this.data.busy || this.data.creating) return
+    this.viewportHeight = wx.getWindowInfo().windowHeight
+    this.keyboardHeight = 0
+    this.setData({creating:true, title:'我的家谱', valid:true, token:requestId(), keyboard:0})
+  },
+  cancel() {
+    if (!this.data.busy && this.data.creating) this.setData({creating:false, keyboard:0})
+  },
+  keyboardChanged(e: {detail:{height:number}}) {
+    if (!this.data.creating) return
+    this.keyboardHeight = e.detail.height
+    this.fitKeyboard(wx.getWindowInfo().windowHeight)
+  },
+  onResize({size}) {
+    if (this.data.creating) this.fitKeyboard(size.windowHeight)
+  },
+  fitKeyboard(height:number) {
+    // 有些系统会先缩小可用窗口，只补足键盘仍覆盖的区域。
+    const inset = Math.max(0, this.viewportHeight - height)
+    this.setData({keyboard:Math.max(0, this.keyboardHeight - inset)})
+  },
+  input(e: WechatMiniprogram.Input) {
+    if (!this.data.creating || this.data.busy) return
+    const title = e.detail.value
+    this.setData({title, valid:!!title.trim(), token:requestId()})
+  },
   async save() {
-    if(this.data.busy)return
+    const {busy, creating, title, token} = this.data
+    if (busy || !creating || !title.trim()) return
     this.setData({busy:true})
-    try { await newFamily(this.data.title,this.data.token);enter() }
-    catch(e) { notifyError(e) }
+    try {
+      await newFamily(title.trim(), token)
+      this.setData({creating:false, keyboard:0})
+      enter()
+    } catch(e) { notifyError(e) }
     finally { this.setData({busy:false}) }
   },
   async example() {

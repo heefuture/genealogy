@@ -8,6 +8,7 @@ test('从欢迎页创建，预览与取消家族默认，个人偏好即时生�
   const pages: any[]=[]
   Object.assign(globalThis,{
     wx:{
+      getWindowInfo:()=>({windowHeight:812,statusBarHeight:44}),
       getStorageSync:(key:string)=>storage.get(key),
       setStorageSync:(key:string,value:string)=>{if(full)throw Error(); storage.set(key,value)},
       setNavigationBarColor:(options:{backgroundColor:string})=>{color=options.backgroundColor},
@@ -23,8 +24,38 @@ test('从欢迎页创建，预览与取消家族默认，个人偏好即时生�
   await start.refresh()
   assert.equal(start.data.families.length,0)
   start.showForm()
-  start.input({detail:{value:'林家'}})
+  assert.equal(start.data.creating,true)
+  assert.equal(start.data.title,'我的家谱')
+  start.input({detail:{value:'   '}})
+  assert.equal(start.data.valid,false)
+  await start.save()
+  assert.equal(lastId(),'')
+  start.keyboardChanged({detail:{height:318}})
+  assert.equal(start.data.keyboard,318)
+  start.onResize({size:{windowHeight:494}})
+  assert.equal(start.data.keyboard,0)
+  start.onResize({size:{windowHeight:612}})
+  assert.equal(start.data.keyboard,118)
+  start.cancel()
+  assert.equal(start.data.creating,false)
+  start.keyboardChanged({detail:{height:318}})
+  assert.equal(start.data.keyboard,0)
+  await start.save()
+  assert.equal(lastId(),'')
+  start.showForm()
+  assert.equal(start.data.valid,true)
+  assert.equal(start.data.title,'我的家谱')
+  start.input({detail:{value:' 林家 '}})
+  full=true
+  await start.save()
+  assert.match(toast,/保存失败/)
+  assert.equal(start.data.creating,true)
+  assert.equal(start.data.title,' 林家 ')
+  assert.equal(start.data.busy,false)
+  full=false
   await Promise.all([start.save(),start.save()])
+  assert.equal(start.data.creating,false)
+  assert.equal(current()?.name,'林家')
   assert.equal(url,'/pages/home/index')
   const id=lastId()
   assert.ok(id)

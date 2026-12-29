@@ -1,33 +1,51 @@
 <view class="page start">
+  <view class="nav" style="height:{{navHeight}}px">
+    <button wx:if="{{choosing}}" class="back" style="top:{{backTop}}px" aria-label="返回" bindtap="back"></button>
+  </view>
   <view wx:if="{{loading}}" class="loading"><t-loading theme="circular" text="正在打开家谱" /></view>
   <view wx:elif="{{problem}}" class="panel form"><view class="hint">{{problem}}</view><button class="btn-soft" bindtap="refresh">重试</button></view>
   <block wx:else>
-    <view class="mast {{families.length || creating ? 'short' : ''}}">
+    <view class="mast {{families.length ? 'short' : ''}}">
       <view class="brand">云谱<text class="seal">家传</text></view>
       <view class="caption">从一位家人，写起一部家史</view>
-      <image class="art" src="/assets/land.jpg" mode="aspectFill" />
+      <view class="scene"><image class="art" src="/assets/land.jpg" mode="aspectFill" /></view>
     </view>
-    <view wx:if="{{creating}}" class="panel form">
-      <view class="title">给家谱起个名字</view>
-      <input class="input" value="{{title}}" placeholder="例如，林家小谱" maxlength="12" confirm-type="done" bindinput="input" bindconfirm="save" />
-      <view class="hint">无需先填写始祖或世次，创建后可继续补录。</view>
-      <button class="btn-primary" bindtap="save" loading="{{busy}}" disabled="{{busy || !title}}">创建家谱</button>
-      <button class="cancel" bindtap="cancel">取消</button>
-    </view>
-    <block wx:else>
-      <view wx:if="{{families.length}}" class="shelf">
-        <view class="title">我的家谱</view>
-        <view class="panel">
-          <button class="row" wx:for="{{families}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">
-            <view class="grow">{{item.name}}<view class="muted">{{item.count}} 人 · {{item.role === 'owner' ? '管理员' : item.role === 'editor' ? '修谱人' : '普通成员'}} · 第 {{families.length - index}} 册</view></view>
-            <text wx:if="{{item.id === 'example-lu'}}" class="tag">示例</text>
-            <text wx:if="{{activeId === item.id}}" class="tag">当前</text> 〉
-          </button>
-        </view>
+    <view wx:if="{{families.length}}" class="shelf">
+      <view class="title">我的家谱</view>
+      <view class="panel">
+        <button class="row" wx:for="{{families}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">
+          <view class="grow">{{item.name}}<view class="muted">{{item.count}} 人 · {{item.role === 'owner' ? '管理员' : item.role === 'editor' ? '修谱人' : '普通成员'}} · 第 {{families.length - index}} 册</view></view>
+          <text wx:if="{{item.id === 'example-lu'}}" class="tag">示例</text>
+          <text wx:if="{{activeId === item.id}}" class="tag">当前</text> 〉
+        </button>
       </view>
-      <button class="btn-primary create" bindtap="showForm">＋　创建我的家谱</button>
-      <button wx:if="{{!hasExample}}" class="btn-soft create" bindtap="example" disabled="{{busy}}">体验七代百人谱</button>
-    </block>
+    </view>
+    <button class="btn-primary create" bindtap="showForm" disabled="{{busy}}">＋　创建我的家谱</button>
+    <button wx:if="{{!hasExample}}" class="btn-soft create" bindtap="example" disabled="{{busy}}">体验七代百人谱</button>
     <view class="foot">{{modeLabel}}</view>
   </block>
+
+  <page-container show="{{creating}}" position="bottom" round="{{true}}" duration="{{180}}"
+    custom-style="background:transparent;border-radius:46rpx 46rpx 0 0;overflow:hidden;"
+    overlay-style="background:rgba(35,23,7,.4)" bindclickoverlay="cancel" bindbeforeleave="cancel">
+    <view class="paper" style="padding-bottom:{{keyboard}}px">
+      <view class="sheet {{keyboard ? 'typing' : ''}}" style="max-height:calc(100vh - {{navHeight + keyboard}}px)">
+        <view class="heading">
+          <view class="title">创建家谱</view>
+          <button class="close" aria-label="关闭" bindtap="cancel" disabled="{{busy}}">
+            <view class="stroke"></view>
+            <view class="stroke cross"></view>
+          </button>
+        </view>
+        <label for="family-name" class="label">家谱名称</label>
+        <view class="name-field">
+          <input id="family-name" class="name-input" value="{{title}}" placeholder="例如，林家小谱" maxlength="12"
+            disabled="{{busy}}" confirm-type="done" adjust-position="{{false}}" bindkeyboardheightchange="keyboardChanged"
+            bindinput="input" bindconfirm="save" />
+        </view>
+        <view class="hint">练习谱仅保存在本机，暂不支持云端同步。请使用虚构资料，清除缓存后记录会丢失。</view>
+        <button class="btn-primary submit" bindtap="save" loading="{{busy}}" disabled="{{busy || !valid}}">创建私有家谱</button>
+      </view>
+    </view>
+  </page-container>
 </view>

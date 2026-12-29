@@ -31,5 +31,5 @@ button[disabled]{opacity:.52}
 .avatar{width:88rpx;height:88rpx;border-radius:50%;background:var(--accent-surface);border:1rpx solid var(--edge);font:bold 40rpx var(--song);display:flex;align-items:center;justify-content:center;color:var(--red);flex-shrink:0}
 .tag{font-size:23rpx;background:var(--accent-surface);color:var(--red);padding:4rpx 12rpx;border-radius:9rpx}
 .field{margin:20rpx 0}
-.input{background:var(--card);color:var(--ink);border:1rpx solid var(--line);border-radius:18rpx;padding:18rpx 22rpx;font-size:30rpx;width:100%;height:86rpx}
+.input{background:var(--card);color:var(--ink);border:1rpx solid var(--line);border-radius:18rpx;padding:0 22rpx;font-size:30rpx;width:100%;height:86rpx}
 .danger{color:var(--red)}
