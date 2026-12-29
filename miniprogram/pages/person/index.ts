@@ -1,4 +1,4 @@
-import { current, themeOf, apply } from '../../core/session'
+import { current, themeOf, apply, accountId } from '../../core/session'
 import { paintBars } from '../../core/palette'
 import { markLocation } from '../../core/home'
 import { personNo, Family } from '../../core/model'
@@ -28,7 +28,7 @@ Page({
   data: {
     familyId: '', id: -1, theme: 'paper', valid: false, busy: false,
     name: '', initial: '', meta: '', status: '', familyName: '',
-    editable: false, me: false, fields: [] as ReturnType<typeof details>,
+    online:false, editable: false, me: false, fields: [] as ReturnType<typeof details>,
     rows: [] as ReturnType<typeof relativeRows>, count: 0
   },
   onLoad(options) {
@@ -59,7 +59,7 @@ Page({
     const { initial, meta } = personRow(f, id)
     this.setData({
       valid: true, theme: themeOf(f), familyName: f.name, me: id === f.me,
-      editable: f.role !== 'member', name: p.name, initial,
+      online:!!accountId(), editable: f.role !== 'member', name: p.name, initial,
       status: [p.life === '待考' ? '状态待考' : p.life, p.sex !== '未注明' && p.sex].filter(Boolean).join(' · '),
       meta,
       fields: details(f, id), count: rows.length, rows: rows.slice(0, limit)
@@ -67,6 +67,11 @@ Page({
   },
   more() {
     this.refresh(this.data.rows.length + batch)
+  },
+  suggest() {
+    if (!this.data.busy && accountId() && this.family()) {
+      wx.navigateTo({url:'/pages/suggestions/index?id='+this.data.id})
+    }
   },
   async bookmark() {
     if (this.data.busy) return

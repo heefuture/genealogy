@@ -1,0 +1,107 @@
+<view class="page theme-{{theme}}">
+  <view wx:if="{{loading}}" class="hint">正在读取…</view>
+  <view wx:elif="{{problem}}" class="panel paper">
+    <view class="hint">{{problem}}</view>
+    <button wx:if="{{retry}}" class="btn-soft" bindtap="load">重新读取</button>
+    <button wx:else class="btn-soft" bindtap="directory">返回名录</button>
+  </view>
+  <block wx:elif="{{form && target}}">
+    <view class="subject">
+      <view class="avatar">{{target.initial}}</view>
+      <view class="grow">
+        <view class="title">{{target.name}}</view>
+        <view class="muted">{{target.meta}}</view>
+        <view wx:if="{{target.hint}}" class="muted">{{target.hint}}</view>
+      </view>
+    </view>
+    <view wx:if="{{notice}}" class="note">{{notice}}</view>
+    <view wx:if="{{links.length}}" class="toggle">
+      <button class="grow {{kind==='profile'?'chosen':''}}" data-kind="profile" bindtap="chooseMode">资料有误</button>
+      <button class="grow {{kind==='relation'?'chosen':''}}" data-kind="relation" bindtap="chooseMode">亲属接错</button>
+    </view>
+    <view class="panel paper" wx:if="{{kind==='profile'}}">
+      <picker range="{{labels}}" value="{{fieldIndex}}" bindchange="pickField" disabled="{{busy}}">
+        <view class="pick"><text class="grow">需要更正的项目</text><text class="accent">{{labels[fieldIndex]}} 〉</text></view>
+      </picker>
+      <view class="compare">
+        <view class="grow"><view class="muted">原记录</view><view class="old">{{before || '未填写'}}</view></view>
+        <text class="arrow">›</text>
+        <view class="grow">
+          <view class="muted">建议改为</view>
+          <view wx:if="{{field==='sex'}}" class="sexes">
+            <button wx:for="{{sexes}}" wx:key="*this" class="{{value===item?'chosen':''}}" bindtap="sex" data-sex="{{item}}" disabled="{{busy}}">{{item}}</button>
+          </view>
+          <textarea wx:elif="{{inputLimit>16}}" class="input" value="{{value}}" bindinput="input" maxlength="{{inputLimit}}" placeholder="填写更正内容" placeholder-class="muted" disabled="{{busy}}"/>
+          <input wx:else class="input" value="{{value}}" bindinput="input" maxlength="{{inputLimit}}" disabled="{{busy}}" placeholder="填写更正内容" placeholder-class="muted"/>
+        </view>
+      </view>
+      <view wx:if="{{field==='birth' || field==='death'}}" class="hint">年份可写为 1960、约1960 或待考。</view>
+      <view class="note" wx:if="{{duplicates.length}}">
+        <view>本谱有同名家人，请核对谱号。</view>
+        <view wx:for="{{duplicates}}" wx:key="id">{{item.label}} {{item.hint}}</view>
+      </view>
+    </view>
+    <block wx:else>
+      <view class="panel paper">
+        <picker range="{{links}}" range-key="option" value="{{link}}" bindchange="pickLink" disabled="{{busy}}">
+          <view class="muted">选择接错的亲属关系</view>
+          <view class="pick"><view class="grow">{{links[link].option}}</view><text class="accent">更换 〉</text></view>
+        </picker>
+        <view class="compare" wx:if="{{next !== -1}}">
+          <view class="grow"><view class="muted">原记录</view>{{links[link].option}}</view>
+          <text class="arrow">›</text>
+          <view class="grow accent"><view class="muted">建议改为</view>{{nextLabel}}</view>
+        </view>
+        <view class="hint">只调整选中的关系，保留双方资料和其他关系。</view>
+        <button wx:if="{{next !== -1}}" class="btn-soft" bindtap="resetChoice" disabled="{{busy}}">重新选择</button>
+        <button wx:else class="btn-soft" bindtap="remove">仅解除这条关系</button>
+      </view>
+      <block wx:if="{{next === -1}}">
+        <view class="section-label">或选择正确的家人</view>
+        <input class="input" value="{{search}}" bindinput="filter" placeholder="搜索姓名、别名、支系或谱号" placeholder-class="muted" confirm-type="search"/>
+        <view class="panel candidates">
+          <view wx:if="{{!candidates.length}}" class="paper muted">暂无匹配的家人</view>
+          <button class="row" wx:for="{{candidates}}" wx:key="id" bindtap="replace" data-id="{{item.id}}">
+            <view class="grow">
+              <view>{{item.name}} · {{item.meta}}</view>
+              <view class="muted" wx:if="{{item.hint}}">{{item.hint}}</view>
+            </view>
+            <text class="accent">选择 〉</text>
+          </button>
+          <button wx:if="{{remaining}}" class="row accent" bindtap="more">加载更多 · 余 {{remaining}} 人</button>
+        </view>
+      </block>
+    </block>
+    <block wx:if="{{kind==='profile' || next!==-1}}">
+      <label class="section-label" for="evidence">核对依据 · 必填</label>
+      <textarea class="input field" id="evidence" value="{{evidence}}" maxlength="150" placeholder="例如，已向两位长辈核实" placeholder-class="muted" disabled="{{busy}}" bindinput="evidence"/>
+      <view class="hint">经其他修谱人核实后生效。请勿填写电话、身份证号等敏感信息。</view>
+      <button class="btn-primary" bindtap="send" loading="{{busy}}" disabled="{{busy}}">提交建议</button>
+    </block>
+  </block>
+  <block wx:elif="{{!form}}">
+    <view class="title">{{familyName}}</view>
+    <view class="hint">只显示我在本谱提交的建议。</view>
+    <view wx:if="{{!items.length}}" class="panel paper">
+      <view class="subtitle">暂无建议</view>
+      <view class="hint">打开人物资料，选择「提交纠错建议」，即可更正资料或亲属关系。</view>
+      <button class="btn-soft" bindtap="directory">去名录找人</button>
+    </view>
+    <view class="panel paper" wx:for="{{items}}" wx:key="id">
+      <view class="heading"><view class="grow subtitle">{{item.target}}</view><text class="tag">{{item.state}}</text></view>
+      <view class="muted">{{item.fieldLabel}}更正 · 建议 {{item.id}} · {{item.date}}</view>
+      <view class="compare">
+        <view class="grow"><view class="muted">原记录</view>{{item.before}}</view>
+        <text class="arrow">›</text>
+        <view class="grow accent"><view class="muted">建议改为</view>{{item.proposed}}</view>
+      </view>
+      <view class="basis">核对依据　{{item.evidence}}</view>
+      <view wx:if="{{item.receipt}}" class="note">
+        <view>处理回执 · {{item.receipt}}</view>
+        <view wx:if="{{item.reason}}">驳回原因　{{item.reason}}</view>
+      </view>
+      <button class="link" bindtap="view" data-index="{{index}}">核对当前资料 〉</button>
+    </view>
+    <button wx:if="{{total>items.length}}" class="btn-soft" bindtap="more">加载更多 · 余 {{total-items.length}} 条</button>
+  </block>
+</view>

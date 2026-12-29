@@ -268,3 +268,6 @@ async function write(db:PoolClient, family:string, account:string, cmd:Fields) {
 }
 
 export const graph = {read,write}
+
+// Proposal validation must use the same profile and relationship rules as direct edits.
+export { edges, profile }

@@ -1,0 +1,22 @@
+.subject,.heading,.pick,.toggle,.compare,.sexes{display:flex;align-items:center;gap:20rpx}
+.subject{padding:14rpx 6rpx 24rpx}
+.paper{padding:28rpx}
+.subtitle{font-size:34rpx;font-weight:600;font-family:var(--song)}
+.heading{margin-bottom:8rpx}
+.toggle{padding:8rpx;border-radius:22rpx;background:var(--accent-surface);gap:8rpx}
+.toggle button,.sexes button{padding:18rpx 10rpx;color:var(--muted);border-radius:16rpx}
+button.chosen{color:var(--red);background:var(--card);font-weight:600}
+.pick{min-height:84rpx}
+.compare{align-items:stretch;padding:24rpx 0;border-top:1rpx solid var(--line);margin-top:18rpx}
+.compare .muted{margin-bottom:10rpx}
+.arrow{font-size:48rpx;color:var(--edge);align-self:center}
+.old{padding:16rpx 0}
+.accent,.link{color:var(--red)}
+.sexes{flex-wrap:wrap;gap:8rpx}
+.sexes button{min-width:86rpx;border:1rpx solid var(--line);font-size:26rpx}
+textarea.input{height:168rpx;padding:18rpx 20rpx;line-height:1.6}
+.note,.basis{font-size:26rpx;line-height:1.7}
+.note{border-radius:16rpx;padding:18rpx 22rpx;color:var(--red);background:var(--accent-surface);margin:16rpx 0}
+.basis{padding-left:18rpx;border-left:4rpx solid var(--edge);color:var(--muted);white-space:pre-wrap}
+.link{padding:24rpx 0 0;font-size:28rpx}
+.candidates .row{min-height:106rpx}
