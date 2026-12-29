@@ -1,0 +1,15 @@
+<view wx:if="{{available}}" class="page theme-paper">
+  <view class="title">后端连接检查</view>
+  <view class="hint">仅检查 API 和数据库是否就绪，不会上传本机家谱或登录凭据。</view>
+  <view class="panel probe">
+    <label for="origin">开发服务器地址</label>
+    <input id="origin" class="input" value="{{origin}}" bindinput="input" placeholder="例如 http://192.168.1.8:3000" maxlength="268" disabled="{{busy}}" bindconfirm="check" confirm-type="done" />
+    <view class="endpoint">GET /health/ready</view>
+    <button class="btn-primary" bindtap="check" disabled="{{busy || !origin}}" loading="{{busy}}">{{busy ? '正在检查' : '检查连接'}}</button>
+    <view wx:if="{{message}}" class="hint result {{status === 'ready' ? 'ok' : ''}}">{{message}}</view>
+  </view>
+  <view wx:if="{{tools}}" class="hint">无域名时，建议通过 SSH 将服务器的 3000 端口转发到本机，再使用默认地址。若域名校验拦截请求，请核对开发者工具的本地调试设置。</view>
+  <view wx:else class="hint">手机与服务器需在同一局域网内，请填写另一台设备的私网地址。127.0.0.1 指向手机自身。</view>
+  <view class="hint">IP 仅供开发调试。正式访问请使用已配置的 HTTPS 域名。</view>
+  <button class="btn-soft" bindtap="home">返回家谱</button>
+</view>

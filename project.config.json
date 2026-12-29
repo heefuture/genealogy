@@ -4,13 +4,12 @@
   "projectname": "yunpu-genealogy",
   "compileType": "miniprogram",
   "miniprogramRoot": "miniprogram/",
-  "cloudfunctionRoot": "cloudfunctions/",
   "condition": {
     "miniprogram": {
       "list": [
         {
-          "name": "云端连接检查",
-          "pathName": "pages/cloud/index",
+          "name": "后端连接检查",
+          "pathName": "pages/server-check/index",
           "query": ""
         }
       ]

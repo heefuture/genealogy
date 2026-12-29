@@ -1,0 +1,71 @@
+name: genealogy-dev
+
+x-app: &app
+  image: genealogy-api:dev
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-pg: &pg
+  PGHOST: db
+  PGPORT: "5432"
+  PGDATABASE: genealogy_dev
+  PGUSER: genealogy_api
+
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: genealogy_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?generate deploy/.env first}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --auth-host=scram-sha-256"
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?generate deploy/.env first}
+      API_PASSWORD: ${API_PASSWORD:?generate deploy/.env first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-roles.sql:/docker-entrypoint-initdb.d/001-roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "genealogy_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *app
+    # The API build produces this exact image. Never pull a migration image.
+    pull_policy: never
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *pg
+      MIGRATION_USER: genealogy_owner
+      MIGRATION_PASSWORD: ${OWNER_PASSWORD:?generate deploy/.env first}
+    command: ["node", "dist/src/migrate.js"]
+    restart: "no"
+  api:
+    <<: *app
+    build:
+      context: ../server
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    environment:
+      <<: *pg
+      PGPASSWORD: ${API_PASSWORD:?generate deploy/.env first}
+      HOST: 0.0.0.0
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 7s
+      retries: 3
+      start_period: 5s
+volumes:
+  pgdata:

@@ -1,5 +1,7 @@
 .title{margin:32rpx 0 18rpx}
 .probe{padding:34rpx;margin:28rpx 0}
-.input{margin:14rpx 0 30rpx}
+.input{margin:14rpx 0}
+.endpoint{font:25rpx monospace;color:var(--muted);margin-bottom:28rpx}
 .result{margin:26rpx 0 0;color:var(--red)}
 .ok{color:#28594f}
+.btn-soft{margin-top:30rpx}

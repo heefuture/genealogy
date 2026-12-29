@@ -9,7 +9,7 @@
     "pages/relation/index",
     "pages/me/index",
     "pages/appearance/index",
-    "pages/cloud/index"
+    "pages/server-check/index"
   ],
   "tabBar": {
     "backgroundColor": "#f8e8d3",
