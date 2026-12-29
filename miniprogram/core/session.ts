@@ -40,7 +40,7 @@ function stale() { return new Error('已切换家谱或账号，请重新打开'
 
 // Both successes and failures must belong to the current selection. In particular, a late
 // 401 from the old account must not invalidate the newly signed-in account.
-async function guarded<T>(ticket:number, action:()=>Promise<T>) {
+async function guarded<T>(ticket:number, action:()=>Promise<T>, recoverConflict=false) {
   if (ticket !== generation) throw stale()
   try {
     const value = await action()
@@ -48,7 +48,8 @@ async function guarded<T>(ticket:number, action:()=>Promise<T>) {
     return value
   } catch (error) {
     if (ticket !== generation) throw stale()
-    if (online && error instanceof ApiError && [401,403,409].includes(error.status)) {
+    if (online && error instanceof ApiError &&
+      (error.status === 401 || error.status === 403 || (error.status === 409 && !recoverConflict))) {
       invalidate()
       if (error.status === 401) {
         online = null
@@ -139,6 +140,40 @@ export function listMembers() {
 }
 export function changeMember(accountId:string, role:MemberChange) {
   return save({type:'member',accountId,role})
+}
+
+// Collaboration uses the same account and selection guards as family commands.
+// These pages can re-compare a stale proposal themselves after an HTTP 409.
+export function familyRequest<T>(familyId:string,suffix:string,data?:object):Promise<T> {
+  const client = online
+  if (!client || !active || familyId !== active.id || !suffix.startsWith('/')) return Promise.reject(stale())
+  return guarded(generation,()=>client.collaboration<T>('/families/'+familyId+suffix,data),true)
+}
+
+export function invitationRequest<T>(action:'preview'|'apply'|'mine',data?:object):Promise<T> {
+  const client = online
+  if (!client) return Promise.reject(new Error('请先微信登录'))
+  return guarded(generation,()=>client.collaboration<T>('/invitations/'+action,data),true)
+}
+
+export async function refreshFamily(familyId:string) {
+  const client = online
+  if (!client || active?.id !== familyId) throw stale()
+  const ticket = generation
+  const refresh = ++refreshId
+  await pending
+  const snapshot = await guarded(ticket,()=>client.read(familyId))
+  if (ticket !== generation || refreshId !== refresh || active?.id !== familyId) throw stale()
+  if (snapshot.version < active.version ||
+    (snapshot.version === active.version && (snapshot.memberVersion || 0) < (active.memberVersion || 0))) return active
+  active = snapshot
+  return snapshot
+}
+
+export function leaveFamily(familyId:string) {
+  if (!online || !active || familyId !== active.id) return
+  invalidate()
+  wx.reLaunch({url:'/pages/start/index'})
 }
 
 // Refresh snapshots when the app re-enters the foreground. A concurrent write wins.

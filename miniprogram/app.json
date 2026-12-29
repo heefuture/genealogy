@@ -10,6 +10,8 @@
     "pages/me/index",
     "pages/appearance/index",
     "pages/members/index",
+    "pages/invite/index",
+    "pages/join/index",
     "pages/server-check/index"
   ],
   "tabBar": {

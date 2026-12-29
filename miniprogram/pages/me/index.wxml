@@ -5,6 +5,7 @@
     <button wx:if="{{count}}" class="row" bindtap="profile"><text class="grow">我的人物书签</text><text class="muted">{{bookmark || '去名录设置'}}</text>〉</button>
     <button class="row" bindtap="switchFamily"><text class="grow">切换或创建家谱</text>〉</button>
     <button class="row" bindtap="appearance"><text class="grow">主题换肤</text><text class="muted">{{caption}}</text>〉</button>
+    <button class="row" wx:if="{{online && owner}}" bindtap="collaborate" data-page="invite"><text class="grow">邀请家人</text>〉</button>
     <button class="row" wx:if="{{online && owner}}" bindtap="members"><text class="grow">成员管理</text>〉</button>
     <button class="row" wx:if="{{owner}}" bindtap="rename"><text class="grow">修改家谱名称</text>〉</button>
   </view>

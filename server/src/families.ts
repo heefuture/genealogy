@@ -14,18 +14,18 @@ export interface GraphAdapter {
   write(db: PoolClient, familyId: string, accountId: string, cmd: Body): Promise<Target>
 }
 
-function invalid(message = '请检查请求参数'): never {
+export function invalid(message = '请检查请求参数'): never {
   throw new ApiError(400, 'INVALID_INPUT', message)
 }
-function forbidden(): never {
+export function forbidden(): never {
   throw new ApiError(403, 'FORBIDDEN', '家谱不存在或访问权限已改变')
 }
-function object(value: unknown, allowed?: string[]): Body {
+export function object(value: unknown, allowed?: string[]): Body {
   if (!value || typeof value !== 'object' || Array.isArray(value)) invalid()
   if (allowed && Object.keys(value).some(k => !allowed.includes(k))) invalid()
   return value as Body
 }
-function id(value: unknown): string {
+export function id(value: unknown): string {
   if (typeof value !== 'string' || !/^[1-9][0-9]{0,18}$/.test(value) ||
       BigInt(value) > 9223372036854775807n) invalid()
   return value
@@ -77,7 +77,7 @@ async function record(db: PoolClient, k: RequestKey, family: string, action: str
     VALUES ($1,$2,$3,$4,$5,$6,now()+interval '7 days')`, [k.account, k.action, k.scope, k.id, k.hash, family])
 }
 
-async function transaction<T>(pool: Pool, write: boolean, run: (db: PoolClient) => Promise<T>) {
+export async function transaction<T>(pool: Pool, write: boolean, run: (db: PoolClient) => Promise<T>) {
   const db = await pool.connect()
   try {
     await db.query(write ? 'BEGIN' : 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
@@ -93,11 +93,11 @@ async function transaction<T>(pool: Pool, write: boolean, run: (db: PoolClient) 
 }
 
 // Every write in a family, including revocations, first locks the same family row.
-async function access(db: PoolClient, family: string, account: string, write: boolean): Promise<Access> {
+export async function access(db: PoolClient, family: string, account: string, write: boolean): Promise<Access> {
   const {rows:[row]} = await db.query<Access>(`SELECT m.role, f.version::float8 AS version,
     m.version::float8 AS "memberVersion"
     FROM public.families f JOIN public.family_members m ON f.id=m.family_id
-    WHERE f.id=$1 AND m.account_id=$2 AND m.status='active'` + (write ? ' FOR UPDATE OF f,m' : ''), [family, account])
+    WHERE f.id=$1 AND f.dissolved_at IS NULL AND m.account_id=$2 AND m.status='active'` + (write ? ' FOR UPDATE OF f,m' : ''), [family, account])
   return row ?? forbidden()
 }
 
@@ -109,7 +109,7 @@ async function snapshot(db: PoolClient, family: string, account: string, graph?:
     LEFT JOIN public.persons first_person ON first_person.family_id=f.id AND first_person.id=f.initial_person_id AND first_person.withdrawn_at IS NULL
     LEFT JOIN public.persons me ON me.family_id=f.id AND me.id=m.me_person_id AND me.withdrawn_at IS NULL
     LEFT JOIN public.persons focus ON focus.family_id=f.id AND focus.id=m.focus_person_id AND focus.withdrawn_at IS NULL
-    WHERE f.id=$1 AND m.account_id=$2 AND m.status='active'`, [family, account])
+    WHERE f.id=$1 AND f.dissolved_at IS NULL AND m.account_id=$2 AND m.status='active'`, [family, account])
   if (!row) forbidden()
   return {...row, people: graph ? await graph.read(db, family, row.role) : []}
 }
@@ -223,7 +223,7 @@ export function registerFamilies(app: FastifyInstance, pool: Pool,
     const {rows} = await pool.query(`SELECT f.id,f.name,m.role,
       (SELECT count(*)::integer FROM public.persons p WHERE p.family_id=f.id) AS count
       FROM public.family_members m JOIN public.families f ON f.id=m.family_id
-      WHERE m.account_id=$1 AND m.status='active' ORDER BY f.id DESC`, [account])
+      WHERE f.dissolved_at IS NULL AND m.account_id=$1 AND m.status='active' ORDER BY f.id DESC`, [account])
     return rows
   })
 

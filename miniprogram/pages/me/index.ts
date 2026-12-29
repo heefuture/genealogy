@@ -12,6 +12,10 @@ Page({
       title:f.name,theme:themeOf(f),bookmark:f.me===null?'':f.people[f.me]?.name||'',role:{owner:'管理员',editor:'修谱人',member:'普通成员'}[f.role],
       owner:f.role==='owner', count:f.people.length,caption:(f.themeOverride?'':'跟随家族 · ')+themeNames[themeOf(f)],editing:false})
   },
+  collaborate(e:WechatMiniprogram.TouchEvent){
+    const page=e.currentTarget.dataset.page
+    if(!this.data.busy && current() && isOnline())wx.navigateTo({url:'/pages/'+page+'/index'})
+  },
   members(){
     if(!this.data.busy && current()?.role==='owner' && isOnline()) wx.navigateTo({url:'/pages/members/index'})
   },

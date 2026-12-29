@@ -1,0 +1,15 @@
+<view class="page theme-paper">
+  <view class="title">受邀加入</view>
+  <view class="hint">不必先建谱。请向熟悉的家人确认来源，申请通过后才能查阅家谱。</view>
+  <view class="panel pad" wx:if="{{!ready}}">
+    <view wx:if="{{linked}}" class="tag">已收到一张邀请卡</view>
+    <input wx:else class="input" bindinput="input" placeholder="粘贴家人发来的邀请码" disabled="{{busy}}" maxlength="64"/>
+    <button class="btn-primary" bindtap="preview" disabled="{{busy}}" loading="{{busy}}">{{signed?'核对邀请':'微信登录并核对邀请'}}</button>
+  </view>
+  <view class="panel pad" wx:else>
+    <view class="title">邀请有效</view>
+    <view class="hint">请在 {{until}} 前完成申请和审批。</view>
+  </view>
+  <view class="hint warn" wx:if="{{problem}}">{{problem}}</view>
+  <button class="btn-soft" disabled="{{busy}}" bindtap="home">返回我的家谱</button>
+</view>

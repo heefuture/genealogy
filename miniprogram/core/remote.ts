@@ -7,6 +7,7 @@ export type Member = { accountId: string; role: Role }
 export type MemberChange = 'editor' | 'member' | 'removed'
 export interface OnlineRepository extends Repository {
   readonly accountId: string
+  collaboration<T>(path:string,data?:object): Promise<T>
   session(): Promise<void>
   logout(): Promise<void>
   members(id: string): Promise<Member[]>
@@ -32,6 +33,9 @@ function failure(status:number, body:unknown) {
   const code = typeof data?.code === 'string' ? data.code : ''
   if (status === 401) return expired()
   if (status === 403) return new ApiError(status,code,'家谱不存在或访问权限已改变')
+  if ((status === 409 || status === 410) && typeof data?.message === 'string') {
+    return new ApiError(status,code,data.message.slice(0,90))
+  }
   if (status === 409) return new ApiError(status,code,'家谱已更新，请重新打开核对')
   if (status === 429) return new ApiError(status,code,'操作频繁，请稍后重试')
   if (status === 503 && code === 'AUTH_UNAVAILABLE') return new ApiError(status,code,'微信登录服务尚未就绪，请稍后再试')
@@ -101,6 +105,10 @@ export async function loginRepository():Promise<OnlineRepository> {
   }
   return {
     accountId,
+    async collaboration<T>(url:string,data?:object) {
+      if (!/^\/(families\/[1-9]\d*|invitations)(\/[a-z0-9-]+)+$/.test(url)) throw protocol()
+      return await call(url,data) as T
+    },
     async session() {
       const result = await call('/auth/session') as {accountId:string;expiresAt:string}
       if (!result || result.accountId !== accountId || !(Date.parse(result.expiresAt) > Date.now())) throw expired()

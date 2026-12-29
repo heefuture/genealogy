@@ -1,0 +1,31 @@
+<view class="page theme-{{theme}}">
+  <view class="title">{{name}}</view>
+  <view class="hint">一张邀请卡只给一位家人使用。对方申请后，仍需你核对并通过。</view>
+  <view class="panel letter" wx:if="{{card}}">
+    <view class="seal">邀</view>
+    <view class="title">邀家人共续家谱</view>
+    <view class="hint">第 {{card}} 号 · {{until}} 前有效</view>
+    <button class="btn-primary" open-type="share" disabled="{{busy}}">发给微信好友</button>
+    <button class="copy" bindtap="copy">复制邀请码</button>
+    <view class="muted">分享卡不含谱名和人物资料。离开此页后无法找回原码。</view>
+    <button class="btn-soft" bindtap="clear" disabled="{{busy}}">完成，继续邀请</button>
+  </view>
+  <view wx:else class="panel pad">
+    <view class="section-label">有效期</view>
+    <view class="days">
+      <button wx:for="{{days}}" wx:key="*this" data-index="{{index}}" bindtap="choose" class="grow {{choice===index?'btn-primary':'btn-soft'}}">{{item}} 天</button>
+    </view>
+    <button class="btn-primary" bindtap="issue" disabled="{{busy}}" loading="{{busy}}">生成单次邀请卡</button>
+  </view>
+  <view class="section-label">邀请记录</view>
+  <button wx:if="{{problem}}" class="btn-soft" bindtap="onShow">{{problem}}</button>
+  <view wx:elif="{{!rows.length}}" class="hint">还没有发出邀请。</view>
+  <view wx:else class="panel">
+    <view class="row" wx:for="{{rows}}" wx:key="id">
+      <view class="grow">邀请 {{item.id}}　<text class="tag">{{item.label}}</text>
+        <view class="muted">截止 {{item.until}}</view>
+      </view>
+      <button wx:if="{{item.canRevoke}}" class="copy" data-id="{{item.id}}" bindtap="revoke" disabled="{{busy}}">撤回</button>
+    </view>
+  </view>
+</view>

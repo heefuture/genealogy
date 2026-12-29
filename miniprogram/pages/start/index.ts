@@ -38,6 +38,7 @@ Page({
     } catch(e) { this.setData({problem:e instanceof Error ? e.message : '读取家谱失败'}) }
     finally { this.setData({loading:false}) }
   },
+  join(){if(!this.data.busy&&!this.data.loading)wx.navigateTo({url:'/pages/join/index'})},
   async changeMode() {
     if (this.data.busy || this.data.loading || this.data.creating) return
     this.setData({busy:true})

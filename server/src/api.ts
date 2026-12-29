@@ -1,4 +1,5 @@
 import type { Pool } from 'pg'
+import { registerInvites } from './invites.js'
 import { createApp } from './app.js'
 import { registerAuth } from './auth.js'
 import { registerFamilies } from './families.js'
@@ -10,5 +11,6 @@ export function buildApi(pool: Pool, migrations: Migration[], provider: Identity
   const app = createApp(() => ready(pool,migrations))
   const authenticate = registerAuth(app,pool,provider)
   registerFamilies(app,pool,authenticate,graph)
+  registerInvites(app,pool,authenticate)
   return app
 }

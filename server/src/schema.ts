@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { escapeIdentifier, type Pool } from 'pg'
 
-const tables = ['users','sessions','families','family_members','persons','relations','operation_logs','request_records']
+const tables = ['users','sessions','invitations','families','family_members','persons','relations','operation_logs','request_records']
 
 export type Migration = { version: string; checksum: string; sql: string }
 type Applied = Pick<Migration, 'version' | 'checksum'>
