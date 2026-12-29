@@ -5,6 +5,7 @@ import { paintBars, themeNames } from '../../core/palette'
 Page({
   data:{ name:'',owner:false,family:false,theme:'paper' as Theme,saved:'',preview:'',base:'',busy:false,
     options: themes.map(id=>({id,label:themeNames[id]})) },
+  choice:0,
   onShow(){this.read(false)},
   read(family:boolean){
     const f=current()
@@ -21,16 +22,23 @@ Page({
       if(id!=='follow'&&!this.data.busy){paintBars(id);this.setData({theme:id,preview:id===this.data.saved?'':id})}
       return
     }
-    if(this.data.busy||this.data.saved===id)return
+    if(!this.data.busy && this.data.saved===id)return
+    const ticket=++this.choice
     this.setData({busy:true})
-    try{await apply({type:'theme',value:id==='follow'?null:id})}catch(err){notifyError(err)}
-    finally{this.read(false);this.setData({busy:false})}
+    try{await apply({type:'theme',value:id==='follow'?null:id})}
+    catch(err){if(ticket===this.choice)notifyError(err)}
+    finally{
+      if(ticket===this.choice){
+        if(current())this.read(false)
+        this.setData({busy:false})
+      }
+    }
   },
   async confirm(){
     if(this.data.busy||!this.data.preview||!this.data.owner)return
     this.setData({busy:true})
     try{await apply({type:'defaultTheme',value:this.data.preview as Theme});wx.navigateBack()}
-    catch(e){notifyError(e);this.read(true)}
+    catch(e){notifyError(e);if(current())this.read(true)}
     finally{this.setData({busy:false})}
   }
 })

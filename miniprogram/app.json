@@ -9,6 +9,7 @@
     "pages/relation/index",
     "pages/me/index",
     "pages/appearance/index",
+    "pages/members/index",
     "pages/server-check/index"
   ],
   "tabBar": {

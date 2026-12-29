@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "server:install": "npm ci --prefix server --ignore-scripts --no-fund --no-audit",
     "server:check": "npm test --prefix server",
+    "test:stack": "npm run build --prefix server && tsx --test tests/online.integration.ts",
     "check:all": "npm run check && npm run server:check",
     "prepare:wx": "node scripts/prepare-wx.cjs",
     "test": "tsx --test tests/*.test.ts",

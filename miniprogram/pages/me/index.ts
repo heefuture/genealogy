@@ -1,13 +1,25 @@
-import { current, themeOf, apply, modeLabel, notifyError } from '../../core/session'
+import { switchMode } from '../start/account'
+import { businessOrigin } from '../../core/remote'
+import { isOnline, accountId, current, themeOf, apply, modeLabel, notifyError } from '../../core/session'
 import { paintBars, themeNames } from '../../core/palette'
 Page({
-  data:{ title:'',theme:'paper',caption:'',modeLabel,role:'',owner:false,count:0,editing:false,name:'',busy:false,bookmark:'' },
+  data:{ title:'',theme:'paper',caption:'',modeLabel:'',online:false,account:'',available:false,role:'',owner:false,count:0,editing:false,name:'',busy:false,bookmark:'' },
   onShow(){
     const f=current()
     if(!f){wx.reLaunch({url:'/pages/start/index'});return}
     paintBars(themeOf(f),true)
-    this.setData({title:f.name,theme:themeOf(f),bookmark:f.me===null?'':f.people[f.me]?.name||'',role:{owner:'管理员',editor:'修谱人',member:'普通成员'}[f.role],
+    this.setData({online:isOnline(),modeLabel:modeLabel(),account:accountId(),available:!!businessOrigin(),
+      title:f.name,theme:themeOf(f),bookmark:f.me===null?'':f.people[f.me]?.name||'',role:{owner:'管理员',editor:'修谱人',member:'普通成员'}[f.role],
       owner:f.role==='owner', count:f.people.length,caption:(f.themeOverride?'':'跟随家族 · ')+themeNames[themeOf(f)],editing:false})
+  },
+  members(){
+    if(!this.data.busy && current()?.role==='owner' && isOnline()) wx.navigateTo({url:'/pages/members/index'})
+  },
+  async changeMode(){
+    if(this.data.busy)return
+    this.setData({busy:true})
+    try{await switchMode()}catch(e){notifyError(e)}
+    finally{this.setData({busy:false})}
   },
   switchFamily(){wx.navigateTo({url:'/pages/start/index?choose=1'})},
   profile(){
@@ -16,7 +28,7 @@ Page({
     wx.navigateTo({url:'/pages/person/index?id='+id})
   },
   appearance(){wx.navigateTo({url:'/pages/appearance/index'})},
-  rename(){this.setData({editing:true,name:this.data.title})},
+  rename(){if(current()?.role==='owner')this.setData({editing:true,name:this.data.title})},
   input(e:WechatMiniprogram.Input){this.setData({name:e.detail.value})},
   cancel(){this.setData({editing:false})},
   async save(){

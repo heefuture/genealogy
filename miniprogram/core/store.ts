@@ -6,7 +6,7 @@ export interface Repository {
   list(): Promise<Summary[]>
   read(id: string): Promise<Family>
   create(name: string, requestId: string): Promise<Family>
-  save(id: string, version: number, cmd: Command, requestId: string): Promise<Family>
+  save(id: string, version: number, cmd: Command, requestId: string, memberVersion?: number): Promise<Family>
 }
 export interface Storage {
   read(): string

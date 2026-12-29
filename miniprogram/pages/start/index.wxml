@@ -2,6 +2,7 @@
   <view class="nav" style="height:{{navHeight}}px">
     <button wx:if="{{choosing}}" class="back" style="top:{{backTop}}px" aria-label="返回" bindtap="back"></button>
   </view>
+  <view wx:if="{{notice}}" class="notice">{{notice}}</view>
   <view wx:if="{{loading}}" class="loading"><t-loading theme="circular" text="正在打开家谱" /></view>
   <view wx:elif="{{problem}}" class="panel form"><view class="hint">{{problem}}</view><button class="btn-soft" bindtap="refresh">重试</button></view>
   <block wx:else>
@@ -20,9 +21,15 @@
         </button>
       </view>
     </view>
-    <button class="btn-primary create" bindtap="showForm" disabled="{{busy}}">＋　创建我的家谱</button>
-    <button wx:if="{{!hasExample}}" class="btn-soft create" bindtap="example" disabled="{{busy}}">体验七代百人谱</button>
+    <button wx:if="{{online && !signedIn}}" class="btn-primary create" bindtap="login" disabled="{{busy}}" loading="{{busy}}">重新登录微信</button>
+    <button wx:else class="btn-primary create" bindtap="showForm" disabled="{{busy}}">＋　创建我的家谱</button>
+    <button wx:if="{{!online && !hasExample}}" class="btn-soft create" bindtap="example" disabled="{{busy}}">体验七代百人谱</button>
+  </block>
+  <block wx:if="{{!loading}}">
     <view class="foot">{{modeLabel}}</view>
+    <button wx:if="{{available || online}}" class="account" bindtap="changeMode" disabled="{{busy}}">
+      {{online ? (signedIn ? '退出登录，返回本机练习' : '返回本机练习') : '微信登录，打开在线家谱'}}  〉
+    </button>
   </block>
 
   <page-container show="{{creating}}" position="bottom" round="{{true}}" duration="{{180}}"
@@ -43,7 +50,8 @@
             disabled="{{busy}}" confirm-type="done" adjust-position="{{false}}" bindkeyboardheightchange="keyboardChanged"
             bindinput="input" bindconfirm="save" />
         </view>
-        <view class="hint">练习谱仅保存在本机，暂不支持云端同步。请使用虚构资料，清除缓存后记录会丢失。</view>
+        <view wx:if="{{online}}" class="hint">家谱将保存到服务器，仅本谱成员可查看。当前为开发联调，请仅使用虚构资料。</view>
+        <view wx:else class="hint">练习谱仅保存在本机，暂不支持云端同步。请使用虚构资料，清除缓存后记录会丢失。</view>
         <button class="btn-primary submit" bindtap="save" loading="{{busy}}" disabled="{{busy || !valid}}">创建私有家谱</button>
       </view>
     </view>

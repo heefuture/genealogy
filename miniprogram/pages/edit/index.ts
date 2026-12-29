@@ -37,7 +37,7 @@ function changes(p: Person | undefined, input: PersonInput) {
 
 Page({
   data: {
-    theme: 'paper', familyId: '', version: -1, id: -1, mode: 'new', modeLabel, heading: '', note: '',
+    theme: 'paper', familyId: '', version: -1, id: -1, mode: 'new', modeLabel: '', heading: '', note: '',
     link: null as Link | null, valid: false, expanded: false, dirty: false, blocked: false,
     lives, sexes, scopes, months, draft: draft(0), placeholder: '', busy: false,
     duplicates: [] as Match[], remaining: 0
@@ -64,7 +64,7 @@ Page({
     if (mode === 'self') note = '保存后将这位家人设为「我」，书签仅自己可见。'
     const input = draft(id, original)
     this.setData({
-      familyId: f.id, version: f.version, id, mode, link, draft: input, note,
+      familyId: f.id, version: f.version, modeLabel: modeLabel(), id, mode, link, draft: input, note,
       heading: pages[mode], placeholder: fallback(id),
       expanded: !!(input.life === '已故' || input.birth || input.branch || input.bio || input.source)
     })

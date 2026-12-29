@@ -24,6 +24,7 @@ export interface Family {
   name: string
   version: number
   role: Role
+  memberVersion?: number
   people: Person[]
   initial: number | null
   me: number | null

@@ -1,0 +1,7 @@
+.title{margin:30rpx 0 14rpx}
+.member,.message{padding:28rpx}
+.member+.member{border-top:1rpx solid var(--line)}
+.summary,.actions{display:flex;align-items:center;gap:20rpx}
+.actions{margin-top:26rpx}
+.remove{color:var(--red);padding:20rpx 28rpx}
+.actions button{font-size:27rpx}
