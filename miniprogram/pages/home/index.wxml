@@ -128,6 +128,10 @@
         <view class="mark">续</view>
         <view class="step-copy"><view>下一步，添加一位家人</view><text>从父母、配偶或子女开始，不必一次录完。</text></view>
       </view>
+      <view wx:if="{{memoryOnline}}" class="memory panel">
+        <button class="row" bindtap="memories"><text class="grow">家族记忆</text><text class="muted">全部 ›</text></button>
+        <button class="row selection" data-read="1" bindtap="memories">{{memoryTitle}}</button>
+      </view>
     </view>
   </scroll-view>
 </view>

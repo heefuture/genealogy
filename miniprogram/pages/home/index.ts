@@ -1,4 +1,5 @@
-import { apply, current, notifyError, themeOf } from '../../core/session'
+import { Entry,featured,pageUrl } from '../../core/memories'
+import { accountId,apply, current, notifyError, themeOf } from '../../core/session'
 import { paintBars } from '../../core/palette'
 import { atPerson, chart, focusedPerson, pageSize, relativeRows, takeLocation } from '../../core/home'
 import type { HomeView } from '../../core/home'
@@ -26,7 +27,7 @@ function profile(id: number) {
 Page({
   data: {
     theme: 'paper',
-    familyName: '',
+    familyName: '', memoryOnline:false, memoryTitle:'',
     count: 0,
     canEdit: false,
     list: false,
@@ -57,9 +58,37 @@ Page({
       if (!view || view.id !== id || located) remember(atPerson(id))
     }
     this.paint(family)
+    return this.refreshMemory(family)
+  },
+  memorySeq:0, featuredEntry:null as Entry|null,
+  onHide(){this.clearMemory()},
+  clearMemory(){
+    ++this.memorySeq
+    this.featuredEntry=null
+    this.setData({memoryOnline:false,memoryTitle:''})
+  },
+  async refreshMemory(f:Family){
+    this.clearMemory()
+    if (!accountId()||!f.people.length)return
+    const seq=this.memorySeq
+    this.setData({memoryOnline:true,memoryTitle:'翻阅家族记忆'})
+    try {
+      const {entry,role}=await featured(f.id)
+      if(seq!==this.memorySeq||current()?.id!==f.id)return
+      this.featuredEntry=entry
+      this.setData({memoryTitle:entry?entry.kind+' · '+entry.title:
+        role==='member'?'家族记忆暂未收录':'记下第一句家训'})
+    }catch{ /* The list retries on open. */ }
+  },
+  memories(e:WechatMiniprogram.TouchEvent){
+    if(!accountId()||current()?.id!==familyId)return
+    const entry=this.featuredEntry
+    wx.navigateTo({url:entry && e.currentTarget.dataset.read?pageUrl(familyId,entry):
+      '/pages/memories/index?family='+familyId})
   },
 
   onUnload() {
+    ++this.memorySeq
     familyId = ''
     role = null
     history.length = 0

@@ -1,0 +1,20 @@
+.top,.find,.tabs,.letters{display:flex;align-items:center;gap:14rpx}
+.find{background:var(--veil);border:1rpx solid var(--line);border-radius:22rpx;margin:30rpx 0 16rpx;padding:0 20rpx;height:86rpx}
+.find input{font-size:28rpx}
+.find button{padding:15rpx;color:var(--red)}
+.tabs{gap:0;border-bottom:1rpx solid var(--line);margin-bottom:24rpx}
+.tabs button{flex:1;font-size:28rpx;color:var(--muted);padding:18rpx 0;border-bottom:4rpx solid transparent}
+.tabs .chosen{color:var(--red);font-weight:bold;border-color:var(--red)}
+.empty{text-align:center;padding:60rpx 26rpx;color:var(--muted)}
+.empty button{margin-top:22rpx}
+.seal{background:var(--red);color:var(--button-ink);width:66rpx;margin:0 auto 24rpx;border-radius:10rpx;font:40rpx/66rpx var(--song)}
+.entry{text-align:left;width:100%;padding:28rpx 32rpx}
+.tagline,.origin{font-size:24rpx;color:var(--red)}
+.next{float:right;font-size:36rpx}
+.heading{font:bold 36rpx/1.5 var(--song);margin:10rpx 0}
+.excerpt{font-size:28rpx;line-height:1.8;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.origin{color:var(--muted);margin-top:14rpx}
+.timeline{border-left:2rpx solid var(--edge);width:95%;margin-left:18rpx;overflow:visible}
+.timeline::before{content:"";position:absolute;top:38rpx;left:-9rpx;background:var(--red);width:16rpx;height:16rpx;border-radius:50%}
+.char{min-width:62rpx;text-align:center;font:bold 36rpx/1.7 var(--song)}
+.gen{font:23rpx/1.6 sans-serif;color:var(--muted)}

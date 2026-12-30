@@ -1,0 +1,20 @@
+<view class="page theme-{{theme}}">
+  <view wx:if="{{loading}}" class="hint">正在翻阅…</view>
+  <view wx:elif="{{error}}" class="panel inset">{{error}}<button class="btn-soft" bindtap="load">重新读取</button></view>
+  <block wx:elif="{{entry}}">
+    <view class="folio">{{name}} · {{entry.kind}} <text class="tag">{{label}}</text></view>
+    <view class="panel paper">
+      <view wx:if="{{entry.kind==='大事记'}}" class="date">{{entry.year ? entry.year+' 年':'年代待考'}}</view>
+      <view class="title {{entry.kind==='家训'?'motto':''}}">{{entry.title}}</view>
+      <block wx:if="{{entry.kind==='字辈'}}">
+        <view class="hint">{{entry.branch||'支系待考'}} · {{entry.start?'第 '+entry.start+' 世起':'起始世次待考'}}</view>
+        <view class="letters">
+          <view class="char" wx:for="{{letters}}" wx:key="index">{{item.letter}}<view class="gen">{{item.generation}}</view></view>
+        </view>
+      </block>
+      <view class="prose">{{entry.kind==='字辈'?entry.note:entry.text}}</view>
+      <view wx:if="{{entry.source}}" class="origin">来源 · {{entry.source}}</view>
+    </view>
+    <view wx:if="{{notice}}" class="hint">{{notice}}</view>
+  </block>
+</view>

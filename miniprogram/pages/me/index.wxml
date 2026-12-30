@@ -13,6 +13,7 @@
     <view class="actions"><button class="btn-soft grow" bindtap="cancel">取消</button><button class="btn-primary grow" bindtap="save" disabled="{{busy}}">保存名称</button></view>
   </view>
   <block wx:if="{{online}}">
+    <view class="panel"><button class="row" bindtap="collaborate" data-page="memories"><text class="grow">家族记忆</text>〉</button></view>
     <view class="section-label">协作修谱</view>
     <view class="panel">
     <button class="row" wx:if="{{online && owner}}" bindtap="collaborate" data-page="invite"><text class="grow">邀请家人</text>〉</button>

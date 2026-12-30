@@ -6,6 +6,8 @@
     "pages/directory/index",
     "pages/person/index",
     "pages/photos/index",
+    "pages/memories/index",
+    "pages/memory/index",
     "pages/edit/index",
     "pages/relation/index",
     "pages/me/index",

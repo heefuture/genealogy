@@ -52,6 +52,8 @@
 .map-mark::after { right: 0; top: 0; border-width: 3rpx 3rpx 0 0; }
 .map-mark view::before { left: 0; bottom: 0; border-width: 0 0 3rpx 3rpx; }
 .map-mark view::after { right: 0; bottom: 0; border-width: 0 3rpx 3rpx 0; }
+.memory .row{min-height:80rpx;padding:18rpx 28rpx}
+.memory .selection{font:bold 34rpx/1.6 var(--song);color:var(--red);border-top:1rpx solid var(--line)}
 .body { flex: 1; height: 0; min-height: 0; }
 .content { padding: 0 32rpx 44rpx; }
 .toolbar,.child-pages,.actions,.step,.kin-row,.kin-item,.modes,.kin-card,.item-main {

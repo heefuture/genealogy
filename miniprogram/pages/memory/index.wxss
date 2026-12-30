@@ -1,0 +1,12 @@
+.folio{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:28rpx;gap:12rpx}
+.paper{padding:52rpx 38rpx 36rpx;border-top:5rpx solid var(--edge)}
+.title{line-height:1.55;white-space:pre-wrap}
+.motto{font-size:50rpx;letter-spacing:4rpx;text-align:center;color:var(--red);padding:25rpx 0}
+.date{color:var(--red);font:36rpx/1.5 var(--song)}
+.prose{white-space:pre-wrap;line-height:2;font-size:32rpx;margin:23rpx 0}
+.origin{padding-top:22rpx;border-top:1rpx solid var(--line);color:var(--muted);font-size:26rpx}
+.letters{display:flex;gap:14rpx;flex-wrap:wrap;margin-top:28rpx}
+.char{min-width:70rpx;padding:8rpx;border-radius:9rpx;background:var(--accent-surface);text-align:center;font:bold 42rpx/1.7 var(--song)}
+.gen{font:24rpx/1.6 sans-serif;color:var(--red)}
+.inset{padding:28rpx}
+.btn-soft,.btn-primary{margin-top:20rpx}
