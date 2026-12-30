@@ -65,6 +65,9 @@ services:
       PHOTO_REVIEW: ${PHOTO_REVIEW:-disabled}
       PHOTO_REVIEW_URL: ${PHOTO_REVIEW_URL:-}
       PHOTO_REVIEW_TOKEN: ${PHOTO_REVIEW_TOKEN:-}
+      MEMORY_REVIEW: ${MEMORY_REVIEW:-disabled}
+      MEMORY_REVIEW_URL: ${MEMORY_REVIEW_URL:-}
+      MEMORY_REVIEW_TOKEN: ${MEMORY_REVIEW_TOKEN:-}
     volumes:
       - photos:/var/lib/genealogy/photos
     ports:

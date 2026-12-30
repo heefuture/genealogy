@@ -1,3 +1,5 @@
+import {registerMemories} from './memories.js'
+import type {Reviewer} from './memory-review.js'
 import {photoAction} from './photo-actions.js'
 import {registerUploads,bumpAlbum} from './photo-upload.js'
 import {albumPath,resolveOwner,stale,registerPhotos, photoOptions, type PhotoOptions} from './photos.js'
@@ -15,7 +17,7 @@ import { ready, type Migration } from './schema.js'
 import type { IdentityProvider } from './wechat.js'
 
 export function buildApi(pool: Pool, migrations: Migration[], provider: IdentityProvider | null,
-  photos: PhotoOptions = photoOptions({},'127.0.0.1')) {
+  photos: PhotoOptions = photoOptions({},'127.0.0.1'), reviewMemory?:Reviewer) {
   const app = createApp(() => ready(pool,migrations))
   const authenticate = registerAuth(app,pool,provider)
   const sweep=registerPhotos(app,pool,authenticate,photos)
@@ -33,6 +35,7 @@ export function buildApi(pool: Pool, migrations: Migration[], provider: Identity
     if (type==='delete' || type==='revoke') await sweep()
     return result
   })
+  registerMemories(app,pool,authenticate,reviewMemory)
   registerFamilies(app,pool,authenticate,graph)
   registerInvites(app,pool,authenticate)
   registerApplications(app,pool,authenticate)

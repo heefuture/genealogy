@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {startCluster} from '../server/dist/integration/cluster.js'
 import {buildApi} from '../server/dist/src/api.js'
+import {memoryReviewer} from '../server/dist/src/memory-review.js'
 import {photoOptions} from '../server/dist/src/photos.js'
 import {migrate,readMigrations} from '../server/dist/src/schema.js'
 
@@ -20,7 +21,7 @@ try {
   const migrations=readMigrations()
   await migrate(admin,migrations,'genealogy_api')
   const app=buildApi(runtime,migrations,{appId:'demo-photos',exchange:async()=> 'temporary-demo-user'},
-    photoOptions({PHOTO_DIR:dir,PHOTO_REVIEW:'local-fixtures'},host))
+    photoOptions({PHOTO_DIR:dir,PHOTO_REVIEW:'local-fixtures'},host), memoryReviewer({MEMORY_REVIEW:'local-fixtures'},host))
   cleanups.push(()=>app.close())
   const origin=await app.listen({host,port:smoke?0:3000})
   if (smoke) {
@@ -29,7 +30,7 @@ try {
     if (reply.status!==200 || !(await reply.json()).accountId) throw Error('Demo failed')
     console.log('本机临时登录检查通过')
   } else {
-    console.log('本机个人照片联调 · '+origin+' · 仅用虚构资料')
+    console.log('本机家族记忆与照片联调 · '+origin+' · 仅用虚构资料')
     console.log('所有登录共用一个临时测试账号，模拟内容检查。按 Ctrl+C 后清理临时库和照片。')
     await shutdown.promise
   }
