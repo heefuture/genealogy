@@ -5,7 +5,13 @@ import { developmentTarget, localOrigin, parseOrigin } from './server-check'
 
 export type Member = { accountId: string; role: Role; name?: string }
 export type MemberChange = 'editor' | 'member' | 'removed'
+export interface PhotoTransfer {
+  progress:(value:number)=>void
+  abort?:()=>void
+}
 export interface OnlineRepository extends Repository {
+  image(url:string):Promise<ArrayBuffer>
+  upload(url:string,file:string,transfer:PhotoTransfer):Promise<void>
   readonly accountId: string
   collaboration<T>(path:string,data?:object): Promise<T>
   session(): Promise<void>
@@ -37,6 +43,10 @@ function failure(status:number, body:unknown) {
     return new ApiError(status,code,data.message.slice(0,90))
   }
   if (status === 409) return new ApiError(status,code,'家谱已更新，请重新打开核对')
+  if (status === 404) return new ApiError(status,code,'照片已不可用，请刷新后重试')
+  if (status === 413) return new ApiError(status,code,'单张照片不能超过 8 MB')
+  if (status === 503 && code === 'REVIEW_UNAVAILABLE') return new ApiError(status,code,'照片检查未配置，暂不能上传')
+  if (status === 503 && code === 'REVIEW_TIMEOUT') return new ApiError(status,code,'照片检查超时，请重试')
   if (status === 429) return new ApiError(status,code,'操作频繁，请稍后重试')
   if (status === 503 && code === 'AUTH_UNAVAILABLE') return new ApiError(status,code,'微信登录服务尚未就绪，请稍后再试')
   if ((status === 400 || status === 422) && typeof data?.message === 'string') {
@@ -105,6 +115,44 @@ export async function loginRepository():Promise<OnlineRepository> {
   }
   return {
     accountId,
+    async image(url) {
+      if (!token || Date.now()>=expiry) throw expired()
+      if (!/^\/families\/[1-9]\d*\/people\/\d+\/photos\/[1-9]\d*\/(preview|thumb)$/.test(url)) throw protocol()
+      return new Promise<ArrayBuffer>((resolve,reject)=>{
+        wx.request({
+          url:origin+'/v1'+url,method:'GET',header:{Authorization:'Bearer '+token},
+          redirect:'manual',enableCache:false,timeout:12000,responseType:'arraybuffer',dataType:'other',
+          success:res=>{
+            if (!token) return reject(expired())
+            if (res.statusCode!==200) return reject(failure(res.statusCode,null))
+            if (!(res.data instanceof ArrayBuffer) || res.data.byteLength<4 || res.data.byteLength>8*1024*1024 ||
+              new DataView(res.data).getUint16(0)!==0xffd8) return reject(protocol())
+            resolve(res.data)
+          },
+          fail:()=>reject(offline())
+        })
+      })
+    },
+    async upload(url,file,transfer) {
+      if (!token || Date.now()>=expiry) throw expired()
+      if (!/^\/families\/[1-9]\d*\/people\/\d+\/photos\/batches\/[a-f0-9-]{36}\/[0-8]$/.test(url)) throw protocol()
+      return new Promise<void>((resolve,reject)=>{
+        const task=wx.uploadFile({
+          url:origin+'/v1'+url,header:{Authorization:'Bearer '+token},timeout:45000,filePath:file,name:'photo',
+          success:res=>{
+            if (!token) return reject(expired())
+            let data
+            try { data=JSON.parse(res.data) } catch { /* non-JSON error from proxy */ }
+            if (res.statusCode!==200) return reject(failure(res.statusCode,data))
+            if (data?.checked!==true) return reject(protocol())
+            resolve()
+          },
+          fail:()=>reject(offline())
+        })
+        transfer.abort=()=>task.abort()
+        task.onProgressUpdate(({progress})=>transfer.progress(progress))
+      })
+    },
     async collaboration<T>(url:string,data?:object) {
       if (!/^\/(families\/[1-9]\d*|invitations)(\/[a-z0-9-]+)+$/.test(url)) throw protocol()
       return await call(url,data) as T

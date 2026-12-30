@@ -1,6 +1,6 @@
 import { Command, Family } from './model'
 import { localRepository, Repository } from './store'
-import { ApiError, loginRepository, MemberChange, OnlineRepository } from './remote'
+import { ApiError, loginRepository, MemberChange, OnlineRepository, PhotoTransfer } from './remote'
 import { luExample } from './example'
 export { themeOf } from './domain'
 
@@ -148,6 +148,18 @@ export function familyRequest<T>(familyId:string,suffix:string,data?:object):Pro
   const client = online
   if (!client || !active || familyId !== active.id || !suffix.startsWith('/')) return Promise.reject(stale())
   return guarded(generation,()=>client.collaboration<T>('/families/'+familyId+suffix,data),true)
+}
+
+export function photoChannel(familyId:string) {
+  const client=online, ticket=generation
+  if (!client || !active || familyId!==active.id) throw stale()
+  const root='/families/'+familyId
+  return {
+    request:<T>(path:string,body?:object)=>guarded(ticket,()=>client.collaboration<T>(root+path,body),true),
+    image:(path:string)=>guarded(ticket,()=>client.image(root+path),true),
+    upload:(path:string,file:string,transfer:PhotoTransfer)=>
+      guarded(ticket,()=>client.upload(root+path,file,transfer),true)
+  }
 }
 
 export function invitationRequest<T>(action:'preview'|'apply'|'mine',data?:object):Promise<T> {

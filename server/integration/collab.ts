@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import type {TestContext} from 'node:test'
 import {startCluster} from './cluster.js'
+import type {PhotoOptions} from '../src/photos.js'
 import {buildApi} from '../src/api.js'
 import {migrate,readMigrations} from '../src/schema.js'
 
-export async function withCollaboration(t:TestContext) {
+export async function withCollaboration(t:TestContext,photos?:PhotoOptions) {
   const {host,admin,runtime}=await startCluster(t)
   const migrations=readMigrations()
-  const app=buildApi(runtime,migrations,{appId:'family-test',exchange:async code=>code})
+  const app=buildApi(runtime,migrations,{appId:'family-test',exchange:async code=>code},photos)
   t.after(async()=>{await app.close();await admin.end();await runtime.end()})
   await migrate(admin,migrations,'genealogy_api')
   const base=await app.listen({host,port:0})
@@ -29,5 +30,5 @@ export async function withCollaboration(t:TestContext) {
   const invites=path+'/invitations'
   let seq=0
   const issue=()=>call(invites,owner.token,{hours:72,requestId:'issue-'+(++seq)})
-  return {admin,call,send,login,owner,guest,family,path,invites,issue}
+  return {base,admin,call,send,login,owner,guest,family,path,invites,issue}
 }

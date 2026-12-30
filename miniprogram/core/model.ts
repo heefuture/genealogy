@@ -2,6 +2,7 @@ export const themes = ['paper', 'jade', 'song', 'gold', 'night'] as const
 export type Theme = typeof themes[number]
 export type Role = 'owner' | 'editor' | 'member'
 export interface Person {
+  avatar?: string
   name: string
   alias: string
   gen: string
@@ -18,7 +19,7 @@ export interface Person {
   mates: number[]
   version: number
 }
-export type PersonInput = Omit<Person, 'parents' | 'mates' | 'version'> & { adult: boolean }
+export type PersonInput = Omit<Person, 'parents' | 'mates' | 'version' | 'avatar'> & { adult: boolean }
 export interface Family {
   id: string
   name: string

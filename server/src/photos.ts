@@ -94,4 +94,5 @@ export function registerPhotos(app:FastifyInstance,pool:Pool,authenticate:Authen
     })
     return reply.header('X-Content-Type-Options','nosniff').type('image/jpeg').send(await storage.read(key,size))
   })
+  return sweep
 }
