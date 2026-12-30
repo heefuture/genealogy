@@ -1,6 +1,6 @@
 import { Family, Person, PersonInput, RelationKind, RelationOp, personNo } from '../../core/model'
 import { paintBars } from '../../core/palette'
-import { apply, current, modeLabel, themeOf } from '../../core/session'
+import { accountId, apply, current, modeLabel, themeOf } from '../../core/session'
 import { ask, confirmRelation, fallback, kinds, parseId, personRow, related, report, titles } from '../person/helpers'
 
 type Link = Omit<RelationOp, 'next'>
@@ -27,6 +27,9 @@ function changes(p: Person | undefined, input: PersonInput) {
     messages.push('改为待考会恢复代号，清除姓名、别名、生卒年月、支系、来源和简介。已有关系保留。')
   } else if (p?.death && input.life === '在世') {
     messages.push('切换为在世后，会清除原去世年。')
+  }
+  if (p && p.life !== '待考' && input.life !== p.life && accountId()) {
+    messages.push('变更在世状态会撤回此人的全部照片授权，移除已有照片和头像，无法恢复。')
   }
   if (input.birth.trim() && input.life !== '待考' && (input.life === '已故' || input.birthScope === scopes[1]) &&
       p?.birthScope !== scopes[1] && (p?.birth || input.life === '在世')) {
@@ -189,7 +192,8 @@ Page({
         if (!await confirmRelation(f, { ...link, next: id }, { name, sex: input.sex })) return
       }
       if (!this.check()) return
-      if (mode === 'edit') await apply({ type: 'edit', id, input, allowDuplicate })
+      if (mode === 'edit') await apply({ type: 'edit', id, input, allowDuplicate,
+        confirmPhotoLoss: !!accountId() && f.people[id].life !== input.life && !!notice })
       else await apply({ type: 'add', input, self: mode === 'self', link: link || undefined, allowDuplicate })
       this.finish()
     } catch (error) {

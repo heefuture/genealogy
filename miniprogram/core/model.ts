@@ -39,7 +39,7 @@ export type Command =
   | { type: 'bookmark'; id: number | null }
   | { type: 'focus'; id: number }
   | { type: 'add'; input: PersonInput; self?: boolean; link?: Omit<RelationOp, 'next'>; allowDuplicate?: boolean }
-  | { type: 'edit'; id: number; input: PersonInput; allowDuplicate?: boolean }
+  | { type: 'edit'; id: number; input: PersonInput; allowDuplicate?: boolean; confirmPhotoLoss?: boolean }
   | { type: 'relation'; op: RelationOp }
   | { type: 'rename'; name: string }
   | { type: 'theme'; value: Theme | null }

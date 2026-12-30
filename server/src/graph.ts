@@ -246,6 +246,12 @@ async function write(db:PoolClient, family:string, account:string, cmd:Fields) {
   const columns = Object.keys(fields)
   const params = columns.map((_,i) => '$'+(i+3))
   if (original) {
+    if (cmd.confirmPhotoLoss!==true) {
+      const affected=await db.query(`SELECT 1 FROM persons p WHERE p.family_id=$1 AND p.id=$2 AND p.life<>$3
+        AND EXISTS (SELECT 1 FROM person_photos x WHERE x.family_id=p.family_id AND x.person_id=p.id
+          AND x.state='visible')`,[family,original,fields.life])
+      check(!affected.rowCount,'请确认变更在世状态会撤回已有照片及头像')
+    }
     const set = columns.map((key,i) => key+'='+params[i])
     const result = await db.query(`UPDATE public.persons SET ${set.join(',')},adult_confirmed_at=now(),version=version+1
       WHERE family_id=$1 AND id=$2 AND withdrawn_at IS NULL`,[family,original,...Object.values(fields)])
