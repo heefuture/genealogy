@@ -36,7 +36,7 @@ export async function resolveOwner(db:PoolClient,request:FastifyRequest,account:
   if (write && !editor) forbidden()
   const {rows:[p]} = await db.query(`SELECT id,photo_version,version FROM public.persons
     WHERE family_id=$1 AND person_no=$2 AND life<>'unknown'
-      AND withdrawn_at IS NULL AND adult_confirmed_at IS NOT NULL`,[family,Number(index)+1])
+      AND withdrawn_at IS NULL AND hidden_at IS NULL AND adult_confirmed_at IS NOT NULL`,[family,Number(index)+1])
   if (!p) missing()
   return {family,person:p.id,account,editor,version:Number(p.photo_version),profile:Number(p.version)}
 }

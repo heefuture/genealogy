@@ -143,8 +143,8 @@ async function personal(db: PoolClient, family: string, account: string, cmd: Bo
     if (cmd.type === 'bookmark' && cmd.id === null) value = null
     else {
       if (typeof cmd.id !== 'number' || !Number.isInteger(cmd.id) || cmd.id < 0 || cmd.id >= 2147483647) invalid()
-      const {rows:[person]} = await db.query('SELECT id FROM public.persons WHERE family_id=$1 AND person_no=$2 AND withdrawn_at IS NULL',
-        [family, cmd.id + 1])
+      const {rows:[person]} = await db.query('SELECT id FROM public.persons WHERE family_id=$1 AND person_no=$2 AND withdrawn_at IS NULL AND ($3 OR hidden_at IS NULL)',
+        [family, cmd.id + 1, cmd.type === 'focus'])
       if (!person) invalid('请选择本谱已有的人物')
       value = person.id
     }
@@ -232,7 +232,7 @@ export function registerFamilies(app: FastifyInstance, pool: Pool,
   app.get(path, async request => {
     const account = await authenticate(request)
     const {rows} = await pool.query(`SELECT f.id,f.name,m.role,
-      (SELECT count(*)::integer FROM public.persons p WHERE p.family_id=f.id) AS count
+      (SELECT count(*)::integer FROM public.persons p WHERE p.family_id=f.id AND p.withdrawn_at IS NULL) AS count
       FROM public.family_members m JOIN public.families f ON f.id=m.family_id
       WHERE f.dissolved_at IS NULL AND m.account_id=$1 AND m.status='active' ORDER BY f.id DESC`, [account])
     return rows

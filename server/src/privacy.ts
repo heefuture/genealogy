@@ -5,6 +5,8 @@ import {access,transaction,object,invalid,forbidden,id} from './families.js'
 import type {Authenticate} from './invites.js'
 import {ApiError} from './errors.js'
 
+import {impact,processTarget,ensureClean} from './privacy-cleanup.js'
+
 const path='/v1/families/:id/privacy'
 const digest=(code:string)=>createHash('sha256').update(code).digest()
 const receipt='id,kind,status,version,updated_at AS "updatedAt"'
@@ -145,6 +147,20 @@ async function decide(s:Session,raw:unknown) {
     await db.query(`UPDATE privacy_requests SET verified_by=$2,verified_at=now(),method=$3,
       target_version=$4 WHERE id=$1`,[r.id,account,b.method,r.current_version])
     status='verified'
+  }else if(action==='preview'||action==='apply'){
+    if(r.kind==='appeal'||r.status!=='verified'||r.verified_by!==account||r.current_version!==r.target_version||
+       r.withdrawn_at||(r.kind==='hide'&&r.hidden_at))changed()
+    const plan=await impact(db,r)
+    if(action==='preview')return plan.preview
+    if(b.confirmed!==true||b.no!==r.person_no||b.stamp!==plan.preview.stamp)changed()
+    await processTarget(db,r,account,plan)
+    status=r.kind==='delete'?'cleaning':'done'
+    result=r.kind==='delete'?'资料已移除，等待清理核对':'资料已隐藏，保留匿名关系'
+  }else if(action==='finish'){
+    if(r.kind!=='delete'||r.status!=='cleaning'||!r.withdrawn_at||b.confirmed!==true||b.no!==r.person_no)changed()
+    await ensureClean(db,r)
+    status='done'
+    result='资料已删除，管理员已核对清理项'
   }else if(action==='complete'){
     if(r.kind!=='appeal'||r.status!=='verified'||r.verified_by!==account||b.confirmed!==true)changed()
     result=note(b.result)
@@ -156,7 +172,7 @@ async function decide(s:Session,raw:unknown) {
   return {id:r.id,status}
 }
 
-export function registerPrivacy(app:FastifyInstance,pool:Pool,authenticate:Authenticate){
+export function registerPrivacy(app:FastifyInstance,pool:Pool,authenticate:Authenticate,sweep:()=>Promise<void>){
   const run=async<T>(req:FastifyRequest,write:boolean,fn:(s:Session)=>Promise<T>)=>{
     const account=await authenticate(req),family=id(object(req.params).id)
     return transaction(pool,write,async db=>{
@@ -170,7 +186,11 @@ export function registerPrivacy(app:FastifyInstance,pool:Pool,authenticate:Authe
   }))
   app.post(path+'/list',req=>run(req,false,s=>list(s,req.body)))
   app.post(path+'/code',req=>run(req,true,s=>issue(s,req.body)))
-  app.post(path+'/decide',req=>run(req,true,s=>decide(s,req.body)))
+  app.post(path+'/decide',async req=>{
+    const result=await run(req,true,s=>decide(s,req.body))
+    if('status' in result && result.status==='cleaning')await sweep()
+    return result
+  })
   app.get('/v1/privacy/mine',async req=>{
     const account=await authenticate(req)
     return (await pool.query(`SELECT ${receipt} FROM privacy_requests WHERE applicant=$1 ORDER BY id DESC LIMIT 100`,

@@ -36,7 +36,7 @@ export function buildApi(pool: Pool, migrations: Migration[], provider: Identity
     if (type==='delete' || type==='revoke') await sweep()
     return result
   })
-  registerPrivacy(app,pool,authenticate)
+  registerPrivacy(app,pool,authenticate,sweep)
   registerMemories(app,pool,authenticate,reviewMemory)
   registerFamilies(app,pool,authenticate,graph)
   registerInvites(app,pool,authenticate)

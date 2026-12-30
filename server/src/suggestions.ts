@@ -45,7 +45,7 @@ export async function context(db:PoolClient,family:string,account:string,write:b
   if (review && role === 'member') forbidden()
   const people = await graph.read(db,family,role)
   const cards = await db.query<{id:string;withdrawn:boolean}>(
-    'SELECT id,withdrawn_at IS NOT NULL AS withdrawn FROM persons WHERE family_id=$1 ORDER BY person_no',[family])
+    'SELECT id,(withdrawn_at IS NOT NULL OR hidden_at IS NOT NULL) AS withdrawn FROM persons WHERE family_id=$1 ORDER BY person_no',[family])
   const slots:Slot[] = cards.rows.map((row,index)=>({...row,index,person:people[index]!}))
   const byId = new Map(slots.map(s=>[s.id,s]))
   const links = await edges(db,family)

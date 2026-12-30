@@ -6,7 +6,7 @@ type YearPrecision = 'unrecorded' | 'exact' | 'approximate' | 'unknown'
 const sexes = {male:'男',female:'女',unspecified:'未注明'} as const
 const lives = {living:'在世',deceased:'已故',unknown:'待考'} as const
 type Card = {
-  avatar:string|null
+  avatar:string|null; private_card:boolean
   id:string; person_no:number; version:string; withdrawn:boolean
   display_name:string|null; alias:string|null; generation:number|null
   sex:keyof typeof sexes; life:keyof typeof lives; branch:string|null
@@ -79,16 +79,18 @@ function profile(input:unknown, self:boolean) {
 }
 
 function person(row:Card) {
-  const hidden = row.withdrawn || row.life === 'unknown'
+  const masked = row.withdrawn || row.private_card
+  const hidden = masked || row.life === 'unknown'
   return {
+    ...(row.withdrawn ? {deleted:true} : row.private_card ? {hidden:true} : {}),
     ...(!hidden && row.avatar ? {avatar:row.avatar} : {}),
     name:hidden ? code(row.person_no) : row.display_name || row.alias || code(row.person_no),
     alias:hidden || !row.display_name ? '' : row.alias || '',
-    gen:row.withdrawn || !row.generation ? '' : String(row.generation),
-    sex:row.withdrawn ? '未注明' : sexes[row.sex], life:row.withdrawn ? '待考' : lives[row.life],
+    gen:masked || !row.generation ? '' : String(row.generation),
+    sex:masked ? '未注明' : sexes[row.sex], life:masked ? '待考' : lives[row.life],
     branch:hidden ? '' : row.branch || '', source:hidden ? '' : row.source || '', bio:hidden ? '' : row.bio || '',
     birth:hidden ? '' : renderYear(row.birth_year,row.birth_precision), month:hidden ? null : row.birth_month,
-    death:!row.withdrawn && row.life === 'deceased' ? renderYear(row.death_year,row.death_precision) : '',
+    death:!masked && row.life === 'deceased' ? renderYear(row.death_year,row.death_precision) : '',
     birthScope:!hidden && row.birth_scope === 'members' ? '本谱成员' : '仅管理员和修谱人',
     parents:[] as number[], mates:[] as number[], version:Number(row.version)
   }
@@ -108,7 +110,7 @@ async function read(db:PoolClient, family:string, role:string) {
     SELECT (SELECT p.id FROM public.person_photos p JOIN public.photo_batches b ON b.id=p.batch_id
               WHERE p.family_id=$1 AND p.person_id=persons.id AND p.avatar
                 AND b.state='complete' AND p.state='visible' AND ($2 OR p.scope='members')) AS avatar,
-      id, person_no, version, withdrawn_at IS NOT NULL AS withdrawn, display_name, alias,
+      id, person_no, version, withdrawn_at IS NOT NULL AS withdrawn, hidden_at IS NOT NULL AS private_card, display_name, alias,
       generation, sex, life, branch, source, bio, death_year, death_precision, birth_scope,
       CASE WHEN $2 OR birth_scope='members' THEN birth_year END AS birth_year,
       CASE WHEN $2 OR birth_scope='members' THEN birth_precision END AS birth_precision,
@@ -133,13 +135,13 @@ async function read(db:PoolClient, family:string, role:string) {
   return people
 }
 
-type Slot = Pick<Card,'id'|'person_no'|'display_name'|'alias'|'withdrawn'>
+type Slot = Pick<Card,'id'|'person_no'|'display_name'|'alias'|'withdrawn'|'private_card'>
 type Pair = Pick<Edge,'kind'|'from_id'|'to_id'>
 
 function at(slots:Slot[], index:unknown) {
   check(typeof index === 'number' && Number.isInteger(index) && index >= 0,'请选择本谱已有的人物')
   const slot = slots[index]
-  check(slot && !slot.withdrawn && slot.person_no === index+1,'请选择本谱已有的人物')
+  check(slot && !slot.withdrawn && !slot.private_card && slot.person_no === index+1,'请选择本谱已有的人物')
   return slot.id
 }
 
@@ -228,19 +230,19 @@ async function change(db:PoolClient, family:string, slots:Slot[], op:unknown, ne
 // lock, and comparing the submitted family version. A failed link rolls back the card.
 async function write(db:PoolClient, family:string, account:string, cmd:Fields) {
   check(cmd.type === 'add' || cmd.type === 'edit' || cmd.type === 'relation','未知人物操作')
-  const {rows:slots} = await db.query<Slot>(`SELECT id,person_no,display_name,alias,withdrawn_at IS NOT NULL AS withdrawn
+  const {rows:slots} = await db.query<Slot>(`SELECT id,person_no,display_name,alias,hidden_at IS NOT NULL AS private_card,withdrawn_at IS NOT NULL AS withdrawn
     FROM public.persons WHERE family_id=$1 ORDER BY person_no`,[family])
   if (cmd.type === 'relation') return change(db,family,slots,cmd.op)
   const adding = cmd.type === 'add'
   const original = adding ? null : at(slots,cmd.id)
   const self = cmd.self === true
   const fields = profile(cmd.input,self)
-  check(!self || (adding && !slots.length && fields.life === 'living'),'只能从本人开始时自动设置书签')
+  check(!self || (adding && slots.every(s=>s.withdrawn) && fields.life === 'living'),'只能从本人开始时自动设置书签')
   const number = slots.length+1
   const display = (row:Slot) => row.display_name || row.alias || code(row.person_no)
   const proposed = fields.display_name || fields.alias || code(adding ? number : (cmd.id as number)+1)
   if (cmd.allowDuplicate !== true && (!original || proposed !== display(slots[cmd.id as number]!))) {
-    check(!slots.some(row => !row.withdrawn && display(row) === proposed),'谱中已有同名家人，请核对后确认')
+    check(!slots.some(row => !row.withdrawn && !row.private_card && display(row) === proposed),'谱中已有同名家人，请核对后确认')
   }
   // Keys come exclusively from the fixed profile() object. All data are parameters.
   const columns = Object.keys(fields)
@@ -269,7 +271,7 @@ async function write(db:PoolClient, family:string, account:string, cmd:Fields) {
     focus = at(slots,cmd.link.from)
     await change(db,family,slots,cmd.link,id)
   }
-  if (number === 1) {
+  if (slots.every(s=>s.withdrawn)) {
     await db.query('UPDATE public.families SET initial_person_id=$2 WHERE id=$1',[family,id])
   }
   await db.query(`UPDATE public.family_members SET focus_person_id=$3,
