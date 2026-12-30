@@ -10,3 +10,9 @@
 .gen{font:24rpx/1.6 sans-serif;color:var(--red)}
 .inset{padding:28rpx}
 .btn-soft,.btn-primary{margin-top:20rpx}
+.kinds{display:flex;align-items:center;background:var(--veil);margin-top:24rpx;border-radius:19rpx;padding:8rpx}
+.kinds button{flex:1;padding:14rpx;border-radius:15rpx;font-size:29rpx}
+.kinds .active{background:var(--red);color:var(--button-ink)}
+.caption{margin:26rpx 0 12rpx;font-size:28rpx}
+.caption:first-child{margin-top:0}
+.writing{padding:18rpx 22rpx;min-height:240rpx;line-height:1.8}

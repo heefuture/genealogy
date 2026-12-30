@@ -1,6 +1,35 @@
 <view class="page theme-{{theme}}">
   <view wx:if="{{loading}}" class="hint">正在翻阅…</view>
   <view wx:elif="{{error}}" class="panel inset">{{error}}<button class="btn-soft" bindtap="load">重新读取</button></view>
+  <block wx:elif="{{mode==='edit'}}">
+    <view class="folio">{{name}} · {{!entry?'新建草稿':entry.state==='published'?'修订内容':'继续编辑'}}</view>
+    <view class="kinds" wx:if="{{!entry}}">
+      <button wx:for="{{kinds}}" wx:key="*this" bindtap="select" data-kind="{{item}}" class="{{form.kind===item?'active':''}}">{{item}}</button>
+    </view>
+    <view class="panel inset">
+      <view class="caption">{{form.kind==='家训'?'家训原文':'标题'}}</view>
+      <input class="input" data-key="title" maxlength="40" value="{{form.title}}" bindinput="input" placeholder="{{form.kind==='家训'?'写下家里常说的一句话':'请填写标题'}}" disabled="{{busy}}"/>
+      <block wx:if="{{form.kind==='大事记'}}">
+        <view class="caption">年份</view>
+        <input class="input" data-key="year" type="number" maxlength="4" value="{{form.year}}" bindinput="input" placeholder="留空为年代待考" disabled="{{busy}}"/>
+      </block>
+      <view class="caption">{{form.kind==='字辈'?'字序':form.kind==='家训'?'含义或来历（可选）':'简短叙述'}}</view>
+      <textarea class="input writing" value="{{form.text}}" data-key="text" maxlength="600" bindinput="input" placeholder="{{form.kind==='字辈'?'如 守 建 知 礼 承':'在此写下…'}}" disabled="{{busy}}"/>
+      <block wx:if="{{form.kind==='字辈'}}">
+        <view class="caption">适用支系</view>
+        <input class="input" data-key="branch" maxlength="24" value="{{form.branch}}" bindinput="input" placeholder="选填" disabled="{{busy}}"/>
+        <view class="caption">起始世次</view>
+        <input class="input" data-key="start" type="number" maxlength="3" value="{{form.start}}" bindinput="input" placeholder="留空只展示字序" disabled="{{busy}}"/>
+        <view class="caption">补充说明</view>
+        <input class="input" data-key="note" maxlength="100" value="{{form.note}}" bindinput="input" placeholder="选填" disabled="{{busy}}"/>
+      </block>
+      <view class="caption">来源或整理人</view>
+      <input class="input" value="{{form.source}}" data-key="source" maxlength="40" bindinput="input" placeholder="如 家人口述（选填）" disabled="{{busy}}"/>
+    </view>
+    <view class="hint">草稿仅作者与管理员可见。请只用虚构资料，不写入未经授权的姓名、生日、联系方式或住址。</view>
+    <button class="btn-primary" bindtap="save" disabled="{{busy}}">保存草稿</button>
+    <button class="btn-soft" bindtap="cancel" disabled="{{busy}}">取消</button>
+  </block>
   <block wx:elif="{{entry}}">
     <view class="folio">{{name}} · {{entry.kind}} <text class="tag">{{label}}</text></view>
     <view class="panel paper">
@@ -16,5 +45,17 @@
       <view wx:if="{{entry.source}}" class="origin">来源 · {{entry.source}}</view>
     </view>
     <view wx:if="{{notice}}" class="hint">{{notice}}</view>
+    <block wx:if="{{entry.state!=='published'}}">
+      <view class="hint" wx:if="{{entry.base}}">此修订确认前，成员仍可阅读原文。</view>
+      <view class="hint" wx:if="{{entry.state==='passed'}}">检查通过，等待管理员确认。修改后需要重新检查。</view>
+      <view class="hint" wx:elif="{{entry.state==='failed'||entry.state==='timeout'}}">{{entry.state==='timeout'?'检查超时，草稿已保留。':'未通过检查，请核实文字和隐私信息。'}}</view>
+      <button wx:if="{{entry.state!=='passed'}}" class="btn-primary" bindtap="change" data-op="check" disabled="{{busy}}">{{busy?'正在检查…':entry.state==='draft'?'提交内容检查':'重新检查'}}</button>
+      <button wx:elif="{{owner}}" class="btn-primary" bindtap="change" data-op="publish" disabled="{{busy}}">确认展示</button>
+      <button class="btn-soft" bindtap="edit" disabled="{{busy}}">继续编辑</button>
+    </block>
+    <block wx:else>
+      <button wx:if="{{editable}}" class="btn-soft" bindtap="edit" disabled="{{busy}}">修订内容</button>
+      <button wx:if="{{owner}}" class="btn-soft" bindtap="change" data-op="withdraw" disabled="{{busy}}">撤下这篇内容</button>
+    </block>
   </block>
 </view>

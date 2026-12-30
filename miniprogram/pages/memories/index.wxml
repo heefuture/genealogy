@@ -1,6 +1,7 @@
 <view class="page theme-{{theme}}">
   <view class="top">
     <view class="grow"><view class="title">{{name}}</view><text class="muted">家族记忆 · 仅本谱可读</text></view>
+    <button class="btn-primary" wx:if="{{edit}}" bindtap="create">＋ 记录</button>
   </view>
   <view class="find">
     <input class="grow" value="{{q}}" maxlength="60" confirm-type="search" bindinput="input" bindconfirm="find" placeholder="查找原文、支系、来源或年份"/>

@@ -39,6 +39,11 @@ Page({
         error:e instanceof Error?e.message:'暂时无法读取'})
     }
   },
+  create(){
+    if(!this.valid()||!this.data.edit||this.data.loading)return
+    const kind=kinds.find(k=>k===this.data.tab)||'家训'
+    wx.navigateTo({url:'/pages/memory/index?family='+this.family+'&create=1&kind='+kinds.indexOf(kind)})
+  },
   filter(e:WechatMiniprogram.TouchEvent){
     const tab=e.currentTarget.dataset.tab
     if(!this.data.tabs.includes(tab))return
