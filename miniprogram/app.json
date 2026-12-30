@@ -11,6 +11,7 @@
     "pages/edit/index",
     "pages/relation/index",
     "pages/me/index",
+    "pages/privacy/index",
     "pages/appearance/index",
     "pages/members/index",
     "pages/invite/index",

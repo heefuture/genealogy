@@ -1,0 +1,44 @@
+<view class="page theme-{{theme}}">
+  <view class="headline"><view class="title">{{guest?'亲属专用通道':mine?'我的申请回执':'隐私与资料管理'}}</view>
+    <button wx:if="{{!guest}}" class="refresh" disabled="{{busy}}" bindtap="turn" data-delta="0">刷新</button>
+  </view>
+  <view wx:if="{{mine}}" class="hint">最近 100 条申请。退出家谱后仍可凭账号核对编号和状态。</view>
+  <view wx:elif="{{guest}}" class="hint">请向家谱管理员索取专用码。无需加入家谱，72 小时内可提交一次。请自行保管，最近一次处理后 30 天内可凭原码查进度。</view>
+  <view wx:else class="hint">「我」仅用于定位。请选中本人的谱号，或代已授权的家人提出申请。说明仅你与本谱管理员可见。</view>
+  <view wx:if="{{!mine}}" class="panel sheet">
+    <block wx:if="{{guest}}">
+      <input class="input" value="{{code}}" bindinput="enter" disabled="{{busy}}" maxlength="64" placeholder="粘贴 32 位亲属专用码" />
+      <button class="refresh" bindtap="lookup" disabled="{{busy}}">凭原码查进度 〉</button>
+      <view wx:if="{{guestResult}}" class="notice">{{guestResult}}</view>
+    </block>
+    <picker wx:elif="{{people.length}}" range="{{people}}" range-key="label" bindchange="select" disabled="{{busy}}">
+      <view class="field pick">{{person || '选择本人或被代理人'}}　›</view>
+    </picker>
+    <view wx:else class="hint">{{busy?'正在核对人物…':'暂无可申请的人物'}}</view>
+    <block wx:if="{{guest || people.length}}">
+      <button wx:for="{{kinds}}" wx:key="*this" class="option {{kind===item?'chosen':''}}" data-kind="{{item}}" bindtap="choose" disabled="{{busy}}">
+        <text class="grow">{{privacyKinds[item]}}</text><text wx:if="{{kind===item}}">✓</text>
+      </button>
+      <view class="hint">{{kind==='hide'?'隐藏后保留匿名的亲属关系，个人资料和照片不再展示。':kind==='delete'?'删除会解除关系并清理个人资料和照片，无法撤销。':'请写明需要复核的内容和期望的纠正方式。'}}</view>
+      <textarea class="input note" maxlength="100" value="{{note}}" bindinput="text" disabled="{{busy}}" placeholder="填写申请说明，请勿填写联系方式或证件号码" />
+      <view class="meter muted">{{note.length}} / 100</view>
+      <button class="btn-primary" bindtap="submit" disabled="{{busy}}">提交申请</button>
+    </block>
+  </view>
+  <view class="notice" wx:if="{{message}}">{{message}}</view>
+  <block wx:if="{{!guest}}">
+    <view class="section-label" wx:if="{{!mine}}">我的申请</view>
+    <view class="panel sheet" wx:for="{{rows}}" wx:key="id">
+      <view class="headline"><text>{{privacyKinds[item.kind]}}</text><text class="tag">{{states[item.status]}}</text></view>
+      <view class="hint">{{item.label}}　申请 {{item.id}} · {{item.date}}</view>
+      <view wx:if="{{item.note}}">{{item.note}}</view>
+      <view wx:if="{{item.result}}" class="notice">{{item.result}}</view>
+      <button wx:if="{{!mine && (item.status==='pending'||item.status==='verified')}}" class="refresh" disabled="{{busy}}" bindtap="cancel" data-id="{{item.id}}">撤回申请</button>
+    </view>
+    <view class="hint" wx:if="{{!rows.length && !busy && !message}}">暂无申请记录</view>
+    <view class="headline">
+      <button wx:if="{{offset}}" class="refresh" data-delta="-20" bindtap="turn" disabled="{{busy}}">上一页</button>
+      <button wx:if="{{more}}" class="refresh" data-delta="20" bindtap="turn" disabled="{{busy}}">下一页</button>
+    </view>
+  </block>
+</view>

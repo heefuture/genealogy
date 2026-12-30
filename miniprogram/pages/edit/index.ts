@@ -51,15 +51,16 @@ Page({
     if (!f || !Object.prototype.hasOwnProperty.call(pages, mode) || f.role === 'member') return
     const id = mode === 'edit' ? parseId(options.id) : f.people.length
     const original = f.people[id]
+    if (original?.deleted || original?.hidden) return
     if (mode === 'edit' && !original) return
-    if ((mode === 'self' || mode === 'first') && f.people.length) return
+    if ((mode === 'self' || mode === 'first') && f.people.some(p=>!p.deleted)) return
     let link: Link | null = null
     let note = personNo(id)
     if (mode === 'link') {
       const from = parseId(options.from)
       const old = options.old === undefined ? null : parseId(options.old)
       const kind = options.kind as RelationKind
-      if (!f.people[from] || !kinds.includes(kind)) return
+      if (!f.people[from] || f.people[from].hidden || f.people[from].deleted || !kinds.includes(kind)) return
       if (old !== null && !related(f, from, kind).includes(old)) return
       link = { from, old, kind }
       note = f.people[from].name + '（' + personNo(from) + '）的' + titles[kind]
@@ -139,7 +140,7 @@ Page({
     const duplicates: Match[] = []
     let total = 0
     f.people.forEach((p, index) => {
-      if (p.name !== name || index === id) return
+      if (p.hidden || p.deleted || p.name !== name || index === id) return
       total++
       if (duplicates.length < limit) {
         duplicates.push({ ...personRow(f, index), canLink: !!link && !excluded.includes(index) })

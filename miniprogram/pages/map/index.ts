@@ -29,7 +29,7 @@ Page({
       wx.reLaunch({ url: '/pages/start/index' })
       return
     }
-    if (!family.people.length) {
+    if (!family.people.some(p=>!p.deleted)) {
       wx.switchTab({ url: '/pages/home/index' })
       return
     }
@@ -39,7 +39,7 @@ Page({
       this.atlas = null
       this.gesture = new Gesture()
       this.setData({
-        name: family.name, theme: themeOf(family), total: family.people.length,
+        name: family.name, theme: themeOf(family), total: family.people.filter(p=>!p.deleted).length,
         hasMe: visibleId(family, family.me) !== null,
         ready: false, sheet: '', guard: false, tracing: false, detail: null,
         cards: [], markers: [], rails: [], rows: []

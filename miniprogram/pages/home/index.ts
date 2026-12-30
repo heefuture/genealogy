@@ -47,7 +47,7 @@ Page({
     }
     const id = focusedPerson(family)
     paintBars(themeOf(family),true)
-    if (family.id !== familyId || role !== family.role || id === null) {
+    if (family.id !== familyId || role !== family.role || id === null || history.some(entry=>family.people[entry.id]?.deleted)) {
       familyId = family.id
       role = family.role
       view = null
@@ -70,7 +70,7 @@ Page({
   },
   async refreshMemory(f:Family){
     this.clearMemory()
-    if (!accountId()||!f.people.length)return
+    if (!accountId()||!f.people.some(p=>!p.deleted))return
     const seq=this.memorySeq
     this.setData({memoryOnline:true,memoryTitle:'翻阅家族记忆'})
     try {
@@ -105,8 +105,8 @@ Page({
     this.setData({
       theme: themeOf(family),
       familyName: family.name,
-      count: family.people.length,
-      canEdit: family.role !== 'member',
+      count: family.people.filter(p=>!p.deleted).length,
+      canEdit: family.role !== 'member' && (!view || !family.people[view.id].hidden),
       canBack: history.length > 0,
       list: !!view && view.list,
       away: !!view && family.initial !== null && family.initial !== view.id,
@@ -118,7 +118,7 @@ Page({
 
   async move(next: HomeView, action: 'move' | 'prior' | 'reset' = 'move') {
     const family = current()
-    if (!family || family.id !== familyId || family.role !== role || !family.people[next.id] || this.data.busy) return
+    if (!family || family.id !== familyId || family.role !== role || !family.people[next.id] || family.people[next.id].deleted || this.data.busy) return
     this.setData({ busy: true })
     try {
       const updated = family.focus === next.id ? family : await apply({ type: 'focus', id: next.id })

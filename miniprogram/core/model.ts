@@ -2,6 +2,8 @@ export const themes = ['paper', 'jade', 'song', 'gold', 'night'] as const
 export type Theme = typeof themes[number]
 export type Role = 'owner' | 'editor' | 'member'
 export interface Person {
+  deleted?: boolean
+  hidden?: boolean
   avatar?: string
   name: string
   alias: string
@@ -19,7 +21,7 @@ export interface Person {
   mates: number[]
   version: number
 }
-export type PersonInput = Omit<Person, 'parents' | 'mates' | 'version' | 'avatar'> & { adult: boolean }
+export type PersonInput = Omit<Person, 'parents' | 'mates' | 'version' | 'avatar' | 'hidden' | 'deleted'> & { adult: boolean }
 export interface Family {
   id: string
   name: string
@@ -50,6 +52,7 @@ export function personNo(i: number): string {
 }
 export function matchesPerson(f: Family, i: number, q: string): boolean {
   const p = f.people[i]
+  if (!p || p.deleted) return false
   const compact = (s:string) => s.replace(/\s+/g,'').toLowerCase()
   const query = compact(q)
   return !query || [p.name, p.alias, p.branch, personNo(i)].some(text => compact(text).includes(query))

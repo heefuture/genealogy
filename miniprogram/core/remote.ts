@@ -72,6 +72,12 @@ function request(origin:string, path:string, token = '', data?:object):Promise<u
   })
 }
 
+export async function guestPrivacy<T>(data:object) {
+  const origin=businessOrigin()
+  if(!origin)throw new Error('在线服务尚未配置')
+  return await request(origin,'/privacy/guest','',data) as T
+}
+
 function loginCode() {
   return new Promise<string>((resolve,reject) => {
     const fail = () => reject(new Error('获取微信登录凭证失败，请重试'))
@@ -154,7 +160,7 @@ export async function loginRepository():Promise<OnlineRepository> {
       })
     },
     async collaboration<T>(url:string,data?:object) {
-      if (!/^\/(families\/[1-9]\d*|invitations)(\/[a-z0-9-]+)+$/.test(url)) throw protocol()
+      if (!/^\/(families\/[1-9]\d*|invitations|privacy)(\/[a-z0-9-]+)+$/.test(url)) throw protocol()
       return await call(url,data) as T
     },
     async session() {

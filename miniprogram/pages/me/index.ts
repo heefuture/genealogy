@@ -10,7 +10,7 @@ Page({
     paintBars(themeOf(f),true)
     this.setData({successor:false,online:isOnline(),modeLabel:modeLabel(),account:accountId(),available:!!businessOrigin(),
       title:f.name,theme:themeOf(f),bookmark:f.me===null?'':f.people[f.me]?.name||'',role:{owner:'管理员',editor:'修谱人',member:'普通成员'}[f.role],
-      owner:f.role==='owner',canReview:f.role!=='member', count:f.people.length,caption:(f.themeOverride?'':'跟随家族 · ')+themeNames[themeOf(f)],editing:false})
+      owner:f.role==='owner',canReview:f.role!=='member', count:f.people.filter(p=>!p.deleted).length,caption:(f.themeOverride?'':'跟随家族 · ')+themeNames[themeOf(f)],editing:false})
     if(accountId() && f.role!=='owner') {
       void familyRequest<{pending:{to:string}|null}>(f.id,'/succession').then(state=>{
         if(current()===f && state.pending?.to===accountId())this.setData({successor:true})

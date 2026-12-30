@@ -33,9 +33,10 @@ export function takeLocation(familyId: string, id: number): boolean {
 // 0 是第一位家人的有效索引，不能用布尔值判断。
 export function focusedPerson(f: Family): number | null {
   for (const id of [f.focus, f.me, f.initial]) {
-    if (id !== null && f.people[id]) return id
+    if (id !== null && f.people[id] && !f.people[id].deleted) return id
   }
-  return f.people.length ? 0 : null
+  const first=f.people.findIndex(p=>!p.deleted)
+  return first<0 ? null : first
 }
 
 export function card(f: Family, id: number, kind?: RelationKind) {

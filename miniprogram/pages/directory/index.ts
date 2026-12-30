@@ -32,7 +32,7 @@ Page({
     if (reset) this.scrollToStart()
     this.setData({
       familyId: f.id, familyName: f.name, role: f.role, theme: themeOf(f),
-      count: f.people.length, query, limit, top: lastTop,
+      count: f.people.filter(p=>!p.deleted).length, query, limit, top: lastTop,
       matches: directoryRows(f, query, limit),
     })
   },

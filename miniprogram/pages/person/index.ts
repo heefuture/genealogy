@@ -33,7 +33,7 @@ Page({
     ...emptyStrip, account: '', photosEnabled: false,
     familyId: '', id: -1, theme: 'paper', valid: false, busy: false,
     name: '', initial: '', meta: '', status: '', familyName: '',
-    online:false, editable: false, me: false, fields: [] as ReturnType<typeof details>,
+    hidden:false, online:false, editable: false, me: false, fields: [] as ReturnType<typeof details>,
     rows: [] as ReturnType<typeof relativeRows>, count: 0
   },
   photoTicket: 0,
@@ -97,7 +97,7 @@ Page({
       wx.reLaunch({ url: '/pages/start/index' })
       return null
     }
-    if (accountId() !== this.data.account || f.id !== this.data.familyId || !f.people[this.data.id]) {
+    if (accountId() !== this.data.account || f.id !== this.data.familyId || !f.people[this.data.id] || f.people[this.data.id].deleted) {
       this.setData({ valid: false, rows: [], fields: [], name: '', initial: '', familyName: '' })
       return null
     }
@@ -113,9 +113,9 @@ Page({
     const { initial, meta } = personRow(f, id)
     this.setData({
       valid: true, theme: themeOf(f), familyName: f.name, me: id === f.me,
-      online:!!accountId(), editable: f.role !== 'member', name: p.name, initial,
+      hidden:!!p.hidden, online:!!accountId(), editable: !p.hidden && f.role !== 'member', name: p.name, initial,
       photosEnabled: !!accountId() && p.life !== '待考',
-      status: [p.life === '待考' ? '状态待考' : p.life, p.sex !== '未注明' && p.sex].filter(Boolean).join(' · '),
+      status: p.hidden ? '资料已隐藏' : [p.life === '待考' ? '状态待考' : p.life, p.sex !== '未注明' && p.sex].filter(Boolean).join(' · '),
       meta,
       fields: details(f, id), count: rows.length, rows: rows.slice(0, limit)
     })

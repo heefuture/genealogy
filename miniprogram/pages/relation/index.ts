@@ -40,7 +40,7 @@ Page({
       wx.reLaunch({ url: '/pages/start/index' })
       return null
     }
-    if (f.id !== familyId || f.role === 'member' || !f.people[from] ||
+    if (f.id !== familyId || f.role === 'member' || !f.people[from] || f.people[from].hidden || f.people[from].deleted ||
         (version >= 0 && version !== f.version)) {
       this.setData({ valid: false, target: null, previous: null, rows: [], existing: [] })
       return null
@@ -89,7 +89,7 @@ Page({
     const rows: Row[] = []
     let count = 0
     f.people.forEach((_p, i) => {
-      if (excluded.has(i) || !matchesPerson(f, i, query)) return
+      if (_p.hidden || excluded.has(i) || !matchesPerson(f, i, query)) return
       count++
       if (rows.length < limit) rows.push(personRow(f, i))
     })

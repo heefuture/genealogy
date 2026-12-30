@@ -54,7 +54,7 @@
       <button wx:if="{{count > rows.length}}" class="link more" bindtap="more">加载更多 · 余 {{count - rows.length}} 人</button>
       <view wx:if="{{!count}}" class="facts muted">尚未添加亲属</view>
     </view>
-    <view class="panel">
+    <view wx:if="{{!hidden}}" class="panel">
       <button wx:if="{{online}}" class="row profile-row" bindtap="suggest" disabled="{{busy}}">
         <text>提交纠错建议</text><text class="grow right muted">资料或亲属关系</text><text class="arrow">›</text>
       </button>

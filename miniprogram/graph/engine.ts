@@ -64,7 +64,7 @@ function meta(p: Person) {
 const gender = (p: Person) => p.sex==='男'?'male':p.sex==='女'?'female':''
 const short = (s: string) => s.replace(/^成员 (\d{3,})$/, '$1')
 export function visibleId(family: Family, id: number | null): number | null {
-  return id !== null && Number.isInteger(id) && family.people[id] ? id : null
+  return id !== null && Number.isInteger(id) && family.people[id] && !family.people[id].deleted ? id : null
 }
 
 export class Atlas {
@@ -92,7 +92,7 @@ export class Atlas {
     this.rebuild(this.graph)
   }
   private defaultSelection(){
-    return this.branches.mine ?? visibleId(this.family,this.family.focus) ?? visibleId(this.family,this.family.initial) ?? 0
+    return this.branches.mine ?? visibleId(this.family,this.family.focus) ?? visibleId(this.family,this.family.initial) ?? this.family.people.findIndex(p=>!p.deleted)
   }
   get me(){return visibleId(this.family,this.family.me)}
   get mine(){return this.branches.mine!==null}

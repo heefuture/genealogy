@@ -38,6 +38,9 @@ Page({
     } catch(e) { this.setData({problem:e instanceof Error ? e.message : '读取家谱失败'}) }
     finally { this.setData({loading:false}) }
   },
+  privacy(e:WechatMiniprogram.TouchEvent){
+    if(!this.data.busy)wx.navigateTo({url:'/pages/privacy/index?'+(e.currentTarget.dataset.mine?'mine':'guest')+'=1'})
+  },
   receipts(){if(!this.data.busy)wx.navigateTo({url:'/pages/join/index?mine=1'})},
   join(){if(!this.data.busy&&!this.data.loading)wx.navigateTo({url:'/pages/join/index'})},
   async changeMode() {

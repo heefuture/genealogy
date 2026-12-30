@@ -32,7 +32,7 @@ Page({
   check() {
     const f=current()
     if (f && this.data.account && accountId()===this.data.account && this.data.familyId===f.id &&
-      (!this.data.form || !!f.people[this.data.person])) return f
+      (!this.data.form || !!f.people[this.data.person] && !f.people[this.data.person].hidden && !f.people[this.data.person].deleted)) return f
     this.all=[]
     this.setData({items:[],target:null,links:[],candidates:[],duplicates:[],value:'',evidence:'',before:'',
       loading:false,problem:'家谱或账号已变化，请重新打开。',retry:false})
@@ -141,7 +141,7 @@ Page({
     const candidates:ReturnType<typeof personRow>[]=[]
     let count=0
     f.people.forEach((_p,i)=>{
-      if (exclude.has(i) || !matchesPerson(f,i,query)) return
+      if (_p.hidden || exclude.has(i) || !matchesPerson(f,i,query)) return
       if (count++<limit) candidates.push(personRow(f,i))
     })
     this.setData({search:query,candidates,remaining:count-candidates.length})

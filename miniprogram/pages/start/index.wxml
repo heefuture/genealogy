@@ -29,6 +29,8 @@
   </block>
   <block wx:if="{{!loading}}">
     <view class="foot">{{modeLabel}}</view>
+    <button wx:if="{{signedIn}}" class="account" bindtap="privacy" data-mine="1">我的隐私申请回执 〉</button>
+    <button wx:if="{{available}}" class="account" bindtap="privacy">未入谱亲属 · 凭专用码申请或查询 〉</button>
     <button wx:if="{{available || online}}" class="account" bindtap="changeMode" disabled="{{busy}}">
       {{online ? (signedIn ? '退出登录，返回本机练习' : '返回本机练习') : '微信登录，打开在线家谱'}}  〉
     </button>

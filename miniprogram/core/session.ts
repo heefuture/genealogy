@@ -162,6 +162,12 @@ export function photoChannel(familyId:string) {
   }
 }
 
+export function privacyReceipts<T>():Promise<T> {
+  const client=online
+  if(!client)return Promise.reject(new Error('请先微信登录'))
+  return guarded(generation,()=>client.collaboration<T>('/privacy/mine'),true)
+}
+
 export function invitationRequest<T>(action:'preview'|'apply'|'mine',data?:object):Promise<T> {
   const client = online
   if (!client) return Promise.reject(new Error('请先微信登录'))

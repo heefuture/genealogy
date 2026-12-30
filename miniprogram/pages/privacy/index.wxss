@@ -1,0 +1,11 @@
+.headline,.option,.pick{display:flex;align-items:center;justify-content:space-between;gap:14rpx}
+.title{font-size:40rpx}
+.sheet{padding:26rpx}
+.pick{border-bottom:1rpx solid var(--edge);padding-bottom:20rpx;margin-top:4rpx;color:var(--red)}
+.refresh{color:var(--red);padding:16rpx 0;font-size:28rpx}
+.option{width:100%;padding:18rpx 22rpx;border:1rpx solid var(--line);margin:12rpx 0;text-align:left;border-radius:16rpx}
+.chosen,.notice{background:var(--accent-surface);border-color:var(--red);color:var(--red)}
+.notice{padding:18rpx 22rpx;margin:18rpx 0;border-radius:14rpx;font-size:27rpx;white-space:pre-wrap}
+.input.note{height:170rpx;padding:18rpx 22rpx;line-height:1.6}
+.meter{text-align:right;margin:8rpx 0 16rpx}
+.tag{flex-shrink:0}

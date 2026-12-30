@@ -23,7 +23,7 @@ function createBranchView(people,index,layout,me=null){
   return group.below
  }
  function reset(id=null){
-  mine=Number.isInteger(id)&&id>=0&&id<people.length&&people[id]!=null?id:null
+  mine=Number.isInteger(id)&&id>=0&&id<people.length&&people[id]!=null&&!people[id].deleted?id:null
   folded.clear()
  }
  function toggle(id){
@@ -39,7 +39,8 @@ function createBranchView(people,index,layout,me=null){
  function compute(route=[]){
   const lineage=mine==null?null:index.lineage(mine)
   const own=lineage&&!route.some(i=>!lineage.has(i))
-  const visible=own?lineage:new Set(people.keys())
+  const visible=new Set(own?lineage:people.keys())
+  for(const i of visible)if(people[i].deleted)visible.delete(i)
   for(const root of folded){
    const hidden=below(root)
    if(!route.some(i=>hidden.has(i)))for(const i of hidden)visible.delete(i)
