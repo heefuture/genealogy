@@ -2,7 +2,7 @@ import Fastify from 'fastify'
 import { ApiError } from './errors.js'
 
 export function createApp(checkDatabase: () => Promise<boolean>) {
-  const app = Fastify({logger:false, bodyLimit: 16384, requestTimeout: 10000})
+  const app = Fastify({logger:false, bodyLimit: 16384, requestTimeout: 45000})
   const response = (status:string) => ({service:'genealogy', version:1, status})
   let checking: Promise<boolean> | undefined
   app.addHook('onSend', async (_request, reply, payload) => {

@@ -3,6 +3,7 @@ import type {Pool,PoolClient} from 'pg'
 import {ApiError} from './errors.js'
 import {access,forbidden,id,invalid,object,transaction} from './families.js'
 import type {Authenticate} from './invites.js'
+import {reviewService} from './photo-review.js'
 import {PhotoStorage} from './photo-storage.js'
 
 export type PhotoOptions = {
@@ -13,6 +14,7 @@ export function photoOptions(env:NodeJS.ProcessEnv,host:string):PhotoOptions {
   const storage = new PhotoStorage(env.PHOTO_DIR || './private/photos')
   const mode = env.PHOTO_REVIEW || 'disabled'
   if (mode === 'disabled') return {storage}
+  if (mode === 'service') return {storage,review:reviewService(env)}
   if (mode !== 'local-fixtures' || env.NODE_ENV === 'production' || host !== '127.0.0.1') {
     throw new Error('Invalid photo review settings')
   }

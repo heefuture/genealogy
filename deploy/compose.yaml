@@ -62,6 +62,9 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       PHOTO_DIR: /var/lib/genealogy/photos
+      PHOTO_REVIEW: ${PHOTO_REVIEW:-disabled}
+      PHOTO_REVIEW_URL: ${PHOTO_REVIEW_URL:-}
+      PHOTO_REVIEW_TOKEN: ${PHOTO_REVIEW_TOKEN:-}
     volumes:
       - photos:/var/lib/genealogy/photos
     ports:
