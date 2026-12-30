@@ -1,7 +1,10 @@
 <view class="page theme-{{theme}}">
   <block wx:if="{{valid}}">
     <view class="portrait">
-      <view class="avatar portrait-avatar">{{initial}}</view>
+      <button wx:if="{{avatar}}" class="avatar portrait-avatar" bindtap="openPhotos" data-photo="{{avatarId}}" aria-label="查看{{name}}的头像">
+        <image class="photo-image" src="{{avatar}}" mode="aspectFill" />
+      </button>
+      <view wx:else class="avatar portrait-avatar">{{initial}}</view>
       <view class="grow">
         <view class="portrait-title">{{name}}<text wx:if="{{me}}" class="tag own">我</text></view>
         <view class="meta muted">{{meta}}</view>
@@ -9,6 +12,19 @@
       <button wx:if="{{editable}}" class="link" data-mode="edit" bindtap="openEditor">编辑</button>
     </view>
     <view class="panel">
+      <view class="row photo-row">
+        <button class="photos-link" bindtap="openPhotos" wx:if="{{photosEnabled}}" aria-label="查看个人照片">照片</button>
+        <text wx:else>照片</text>
+        <block wx:if="{{photosEnabled}}">
+          <button wx:for="{{strip}}" wx:key="id" class="photo-cell" bindtap="openPhotos" data-photo="{{item.id}}" aria-label="查看第 {{index + 1}} 张">
+            <image class="photo-image" wx:if="{{item.src}}" src="{{item.src}}" mode="aspectFill" />
+          </button>
+          <button class="grow photos-more muted" bindtap="openPhotos" aria-label="查看全部个人照片">
+            <text>{{photoHint || photoCount + ' 张'}}</text><text class="arrow">›</text>
+          </button>
+        </block>
+        <text wx:else class="muted grow right">{{online ? '状态待考，暂不展示' : '切到在线家谱后可用'}}</text>
+      </view>
       <button class="row profile-row" bindtap="locate" disabled="{{busy}}">
         <text>在谱中查看</text><text class="grow right muted">{{familyName}}</text><text class="arrow">›</text>
       </button>

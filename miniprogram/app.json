@@ -5,6 +5,7 @@
     "pages/map/index",
     "pages/directory/index",
     "pages/person/index",
+    "pages/photos/index",
     "pages/edit/index",
     "pages/relation/index",
     "pages/me/index",

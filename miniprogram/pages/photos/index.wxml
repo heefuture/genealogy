@@ -1,0 +1,121 @@
+<view class="page theme-{{theme}}">
+  <view wx:if="{{problem}}" class="panel inset">
+    <view class="hint">{{problem}}</view>
+    <button class="btn-soft" bindtap="retry">重新读取</button>
+  </view>
+  <block wx:elif="{{name}}">
+    <view class="heading">
+      <view class="grow">
+        <view class="title">{{name}}</view>
+        <view class="muted">{{meta}}</view>
+      </view>
+      <text wx:if="{{!loading}}" class="tag">{{cards.length}}{{editable ? ' / 9' : ''}} 张</text>
+    </view>
+    <view wx:if="{{loading}}" class="hint">正在读取照片…</view>
+    <block wx:else>
+      <view class="hint" wx:if="{{notice}}">{{notice}}</view>
+      <block wx:if="{{pending.length}}">
+        <view class="heading">
+          <text>已选 {{pending.length}} 张</text>
+          <text class="muted">通过检查后一起添加</text>
+        </view>
+        <view class="grid">
+          <image wx:for="{{pending}}" wx:key="*this" class="tile" src="{{item}}" mode="aspectFill" />
+        </view>
+        <view class="panel inset">
+          <view class="subhead">照片来源</view>
+          <view class="choices">
+            <button wx:for="{{sources}}" wx:key="key" class="choice {{item.key === source ? 'chosen' : ''}}"
+              data-source="{{item.key}}" bindtap="select" disabled="{{attempted}}" aria-pressed="{{item.key === source}}">{{item.label}}</button>
+          </view>
+          <view class="subhead">照片及头像可见范围</view>
+          <view class="choices">
+            <button class="choice {{scope === 'editors' ? 'chosen' : ''}}" data-scope="editors" bindtap="select"
+              disabled="{{attempted}}" aria-pressed="{{scope === 'editors'}}">仅管理员和修谱人</button>
+            <button class="choice {{scope === 'members' ? 'chosen' : ''}}" data-scope="members" bindtap="select"
+              disabled="{{attempted}}" aria-pressed="{{scope === 'members'}}">本谱成员</button>
+          </view>
+          <view class="hint">照片用于{{name}}的个人资料和头像。授权可在个人照片页撤回。开发测试仅使用虚构素材。</view>
+          <checkbox-group bindchange="confirm">
+            <label class="consent">
+              <checkbox color="#9b3425" value="yes" checked="{{confirmed}}" disabled="{{attempted || !source}}" />
+              <text class="grow">已核实展示依据、在世本人和合照中所有出镜人对该范围的授权。</text>
+            </label>
+          </checkbox-group>
+        </view>
+        <view wx:if="{{busy}}" class="panel inset">
+          <view class="heading">
+            <text>{{progress >= 100 ? '正在检查照片' : '正在上传'}}</text>
+            <text>{{progress}}%</text>
+          </view>
+          <view class="track"><view class="fill" style="width:{{progress}}%"></view></view>
+        </view>
+        <view wx:if="{{uploadIssue}}" class="hint danger">{{uploadIssue}}</view>
+        <button wx:if="{{!busy}}" class="btn-primary" disabled="{{!source || !confirmed}}" bindtap="upload">
+          {{attempted ? '重试本批照片' : '确认授权并上传'}}
+        </button>
+        <button class="quiet" bindtap="cancel">取消添加</button>
+      </block>
+      <block wx:else>
+        <view wx:if="{{cards.length || editable}}" class="grid">
+          <button class="tile" wx:for="{{cards}}" wx:key="id" data-index="{{index}}" bindtap="open"
+            aria-label="查看第 {{index + 1}} 张照片{{item.avatar ? '，当前头像' : ''}}">
+            <image wx:if="{{item.thumb}}" src="{{item.thumb}}" mode="aspectFill" class="image" />
+            <text wx:else class="muted">第 {{index + 1}} 张</text>
+            <text class="stamp" wx:if="{{item.avatar}}">头像</text>
+            <text class="range" wx:if="{{editable && item.scope === 'editors'}}">仅管理员和修谱人</text>
+          </button>
+          <button class="tile add" wx:if="{{editable && cards.length < 9}}" bindtap="choose" disabled="{{picking || busy}}">
+            <text class="plus">＋</text><text>{{picking ? '选择中…' : '添加照片'}}</text>
+          </button>
+        </view>
+        <view wx:else class="panel inset hint">暂无可见照片</view>
+        <block wx:if="{{editable}}">
+          <view class="hint">每人最多 9 张，每张不超过 8 MB。支持 JPEG、PNG、WebP。仅用虚构素材测试。</view>
+          <view wx:if="{{cards.length}}" class="panel">
+            <view class="hint inset">轻点照片可查看授权来源、更改可见范围、设为头像、调整顺序或删除。头像遵循该照片的可见范围。</view>
+            <button class="row danger revoke" data-kind="revoke" bindtap="manage" disabled="{{busy || picking}}">
+              <text class="grow">撤回全部照片授权</text><text>›</text>
+            </button>
+          </view>
+        </block>
+        <view wx:elif="{{cards.length}}" class="hint">轻点照片查看大图，左右滑动切换。</view>
+      </block>
+    </block>
+  </block>
+  <view wx:if="{{active >= 0}}" class="viewer">
+    <view class="viewer-head">
+      <button class="back" bindtap="closeLarge" disabled="{{busy}}">‹ 全部照片</button>
+      <text>{{active + 1}} / {{cards.length}}</text>
+      <text class="caption">{{name}}</text>
+    </view>
+    <swiper class="slides" current="{{active}}" bindchange="slide" duration="240">
+      <swiper-item wx:for="{{cards}}" wx:key="id">
+        <view class="frame">
+          <image wx:if="{{active === index && large}}" class="image" mode="aspectFit" src="{{large}}" />
+          <view wx:elif="{{active === index && largeIssue}}" class="failed">
+            <view>{{largeIssue}}</view>
+            <button class="back" bindtap="retryLarge">重新加载</button>
+          </view>
+          <image wx:elif="{{item.thumb}}" class="image placeholder" src="{{item.thumb}}" mode="aspectFit" />
+          <text wx:else>读取中…</text>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view wx:if="{{editable}}" class="tools">
+      <button class="row visibility" bindtap="manage" data-kind="scope" disabled="{{busy}}">
+        <text wx:if="{{cards[active].sourceLabel}}" class="muted">{{cards[active].sourceLabel}}</text>
+        <text class="grow">{{cards[active].scope === 'members' ? '本谱成员可见' : '仅管理员和修谱人可见'}}</text>
+        <text class="danger">更改 ›</text>
+      </button>
+      <view class="actions">
+        <button disabled="{{busy || !active}}" bindtap="manage" data-kind="earlier">前移</button>
+        <button disabled="{{busy || active === cards.length - 1}}" bindtap="manage" data-kind="later">后移</button>
+        <button disabled="{{busy || cards[active].avatar}}" class="main-action" bindtap="manage" data-kind="avatar">
+          {{cards[active].avatar ? '当前头像' : '设为头像'}}
+        </button>
+        <button class="danger" disabled="{{busy}}" bindtap="manage" data-kind="delete">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

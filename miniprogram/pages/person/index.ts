@@ -1,10 +1,14 @@
 import { current, themeOf, apply, accountId } from '../../core/session'
+import { getAlbum, photoImage } from '../../core/photos'
 import { paintBars } from '../../core/palette'
 import { markLocation } from '../../core/home'
 import { personNo, Family } from '../../core/model'
 import { ask, parseId, personRow, relativeRows, report } from './helpers'
 
 const batch = 20
+const emptyStrip = {
+  strip: [] as { id: string; src: string }[], photoCount: 0, avatar: '', avatarId: '', photoHint: ''
+}
 
 function details(f: Family, id: number) {
   const p = f.people[id]
@@ -26,16 +30,66 @@ function details(f: Family, id: number) {
 
 Page({
   data: {
+    ...emptyStrip, account: '', photosEnabled: false,
     familyId: '', id: -1, theme: 'paper', valid: false, busy: false,
     name: '', initial: '', meta: '', status: '', familyName: '',
     online:false, editable: false, me: false, fields: [] as ReturnType<typeof details>,
     rows: [] as ReturnType<typeof relativeRows>, count: 0
   },
+  photoTicket: 0,
   onLoad(options) {
-    this.setData({ id: parseId(options.id), familyId: current()?.id || '' })
+    this.setData({ id: parseId(options.id), familyId: current()?.id || '', account: accountId() })
   },
   onShow() {
     this.refresh(Math.max(this.data.rows.length, batch))
+    return this.readPhotos()
+  },
+  onHide() {
+    ++this.photoTicket
+    this.setData(emptyStrip)
+  },
+  onUnload() { ++this.photoTicket },
+  async readPhotos() {
+    const ticket = ++this.photoTicket
+    const { familyId, account, id, photosEnabled, valid } = this.data
+    this.setData(emptyStrip)
+    if (!valid || !photosEnabled || !account) return
+    const role = current()?.role
+    const active = () => {
+      const f = current()
+      return ticket === this.photoTicket && accountId() === account && f?.id === familyId &&
+        f.role === role && !!f.people[id] && f.people[id].life !== '待考'
+    }
+    this.setData({ photoHint: '读取中…' })
+    try {
+      const { photos, version } = await getAlbum(familyId, id)
+      if (!active()) return
+      const strip = photos.slice(0, 4).map(p => ({ id: p.id, src: '' }))
+      const avatarId = photos.find(p => p.avatar)?.id || ''
+      this.setData({ strip, avatarId, photoCount: photos.length,
+        photoHint: photos.length ? '' : this.data.editable && version>0 ? '添加照片' : '暂无可见照片' })
+      const ids = new Set([avatarId, ...strip.map(p => p.id)])
+      await Promise.all([...ids].filter(Boolean).map(async photoId => {
+        const src = await photoImage(familyId, id, photoId, 'thumb')
+        if (!active()) return
+        const index = strip.findIndex(p => p.id === photoId)
+        if (index >= 0) this.setData({ ['strip[' + index + '].src']: src })
+        if (avatarId === photoId) this.setData({ avatar: src })
+      }))
+    } catch {
+      if (!active()) return
+      ++this.photoTicket
+      this.setData({ ...emptyStrip, photoHint: '点此重新读取' })
+    }
+  },
+  openPhotos(e: WechatMiniprogram.TouchEvent) {
+    const { id, familyId, strip, avatarId, busy } = this.data
+    const f = this.family()
+    if (busy || !f || !accountId() || f.people[id].life === '待考') return
+    const photo = e.currentTarget.dataset.photo
+    if (photo && photo !== avatarId && !strip.some(p => p.id === photo)) return
+    const url = '/pages/photos/index?id=' + id + '&familyId=' + familyId
+    wx.navigateTo({ url: photo ? url + '&photo=' + encodeURIComponent(photo) : url })
   },
   family() {
     const f = current()
@@ -43,7 +97,7 @@ Page({
       wx.reLaunch({ url: '/pages/start/index' })
       return null
     }
-    if (f.id !== this.data.familyId || !f.people[this.data.id]) {
+    if (accountId() !== this.data.account || f.id !== this.data.familyId || !f.people[this.data.id]) {
       this.setData({ valid: false, rows: [], fields: [], name: '', initial: '', familyName: '' })
       return null
     }
@@ -60,6 +114,7 @@ Page({
     this.setData({
       valid: true, theme: themeOf(f), familyName: f.name, me: id === f.me,
       online:!!accountId(), editable: f.role !== 'member', name: p.name, initial,
+      photosEnabled: !!accountId() && p.life !== '待考',
       status: [p.life === '待考' ? '状态待考' : p.life, p.sex !== '未注明' && p.sex].filter(Boolean).join(' · '),
       meta,
       fields: details(f, id), count: rows.length, rows: rows.slice(0, limit)

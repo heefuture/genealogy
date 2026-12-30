@@ -18,3 +18,9 @@
 .key { flex: none; width: 100rpx; }
 .manage, .more { border-top: 1rpx solid var(--line); }
 .more { width: 100%; }
+.photo-row { gap: 10rpx; padding-top: 16rpx; padding-bottom: 16rpx; }
+.photos-link, .photos-more { display: flex; align-items: center; min-height: 76rpx; }
+.photos-link { padding-right: 12rpx; }
+.photos-more { justify-content: flex-end; gap: 12rpx; }
+.photo-cell { width: 92rpx; height: 92rpx; border-radius: 12rpx; background: var(--accent-surface); }
+.photo-image { display: block; width: 100%; height: 100%; border-radius: inherit; }
