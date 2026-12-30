@@ -38,6 +38,12 @@ Page({
     if (!this.data.busy) return this.load()
     return undefined
   },
+  reportPhoto(){
+    const {familyId,account,person,busy,cards,active}=this.data
+    const photo=cards[active]?.id
+    if(!busy&&photo&&current()?.id===familyId&&accountId()===account)
+      wx.navigateTo({url:'/pages/reports/index?family='+familyId+'&subject=photo&no='+(person+1)+'&photo='+photo})
+  },
   onHide() {
     this.hidden = true
     this.requested = this.data.cards[this.data.active]?.id || ''

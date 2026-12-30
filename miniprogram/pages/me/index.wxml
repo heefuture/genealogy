@@ -18,6 +18,7 @@
     <view class="panel">
       <button class="row" bindtap="collaborate" data-page="privacy"><text class="grow">隐私与资料管理</text><text class="muted">隐藏、删除与申诉</text>〉</button>
     </view>
+    <view class="panel"><button class="row" bindtap="collaborate" data-page="reports"><text class="grow">内容举报</text><text class="muted">{{owner?'本谱处理与回执':'查看进度'}}</text>〉</button></view>
     <view class="section-label">协作修谱</view>
     <view class="panel">
     <button class="row" wx:if="{{online && owner}}" bindtap="collaborate" data-page="invite"><text class="grow">邀请家人</text>〉</button>

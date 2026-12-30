@@ -58,6 +58,7 @@
       <button wx:if="{{online}}" class="row profile-row" bindtap="suggest" disabled="{{busy}}">
         <text>提交纠错建议</text><text class="grow right muted">资料或亲属关系</text><text class="arrow">›</text>
       </button>
+      <button wx:if="{{online}}" class="row profile-row" bindtap="reportContent" disabled="{{busy}}"><text class="grow">举报人物资料</text><text class="arrow">›</text></button>
       <button class="row profile-row" bindtap="bookmark" disabled="{{busy}}">
         <text>{{me ? '取消「我」书签' : '设为我'}}</text><text class="grow right muted">仅自己可见</text><text class="arrow">›</text>
       </button>

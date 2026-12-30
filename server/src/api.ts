@@ -1,4 +1,5 @@
 import type {TextReviewer} from './text-review.js'
+import {registerReports} from './reports.js'
 import {registerPrivacy} from './privacy.js'
 import {registerMemories} from './memories.js'
 import type {Reviewer} from './memory-review.js'
@@ -37,6 +38,7 @@ export function buildApi(pool: Pool, migrations: Migration[], provider: Identity
     if (type==='delete' || type==='revoke') await sweep()
     return result
   })
+  registerReports(app,pool,authenticate)
   registerPrivacy(app,pool,authenticate,sweep)
   registerMemories(app,pool,authenticate,reviewMemory)
   registerFamilies(app,pool,authenticate,graph,reviewText)

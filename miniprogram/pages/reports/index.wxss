@@ -1,0 +1,6 @@
+@import "../privacy/index.wxss";
+.actions{display:flex;gap:16rpx;margin-top:20rpx}
+.actions button{font-size:27rpx;padding:14rpx}
+.category{font-size:32rpx;font-weight:600}
+.tab{flex:1;min-height:80rpx;border-bottom:4rpx solid transparent}
+.tab.active{border-color:var(--red);color:var(--red);font-weight:600}

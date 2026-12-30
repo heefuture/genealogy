@@ -87,7 +87,7 @@
     <view class="viewer-head">
       <button class="back" bindtap="closeLarge" disabled="{{busy}}">‹ 全部照片</button>
       <text>{{active + 1}} / {{cards.length}}</text>
-      <text class="caption">{{name}}</text>
+      <button class="caption" bindtap="reportPhoto" disabled="{{busy}}" aria-label="举报{{name}}的这张照片">举报此图</button>
     </view>
     <swiper class="slides" current="{{active}}" bindchange="slide" duration="240">
       <swiper-item wx:for="{{cards}}" wx:key="id">

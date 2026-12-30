@@ -123,6 +123,11 @@ Page({
   more() {
     this.refresh(this.data.rows.length + batch)
   },
+  reportContent(){
+    const f=this.family()
+    if(f&&accountId()&&!f.people[this.data.id].hidden&&!this.data.busy)
+      wx.navigateTo({url:'/pages/reports/index?family='+f.id+'&subject=person&no='+(this.data.id+1)})
+  },
   suggest() {
     if (!this.data.busy && accountId() && this.family()) {
       wx.navigateTo({url:'/pages/suggestions/index?id='+this.data.id})

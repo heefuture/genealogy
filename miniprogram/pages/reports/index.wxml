@@ -1,0 +1,44 @@
+<view class="page theme-{{theme}}">
+  <view class="headline"><view class="title">{{familyName || '内容举报'}}</view><button class="refresh" bindtap="browse" disabled="{{busy}}">刷新</button></view>
+  <view wx:if="{{owner}}" class="actions">
+    <button class="tab {{!inbox?'active':''}}" bindtap="browse" data-tab="mine" disabled="{{busy}}">我的举报</button>
+    <button class="tab {{inbox?'active':''}}" bindtap="browse" data-tab="admin" disabled="{{busy}}">本谱处理</button>
+  </view>
+  <view wx:if="{{message}}" class="notice">{{message}}</view>
+  <block wx:if="{{version && !inbox}}">
+    <view wx:if="{{target}}" class="panel sheet">
+      <view class="category">举报{{target}}</view>
+      <view class="hint">请选择主要原因。仅本谱管理员可处理，不附带资料副本。</view>
+      <button wx:for="{{categories}}" wx:key="*this" class="option {{category===item?'chosen':''}}" data-value="{{item}}" bindtap="select" disabled="{{busy}}">
+        <text class="grow">{{item}}</text><text wx:if="{{category===item}}">✓</text>
+      </button>
+      <view class="actions">
+        <button class="btn-soft grow" bindtap="browse" data-tab="mine" disabled="{{busy}}">取消</button>
+        <button class="btn-primary grow" bindtap="submit" disabled="{{busy || !category}}">提交举报</button>
+      </view>
+    </view>
+    <block wx:else>
+      <view class="hint">可在人物详情或照片大图中举报相应内容。本人申请隐藏或删除，请使用「隐私与资料管理」。</view>
+      <button class="btn-soft" bindtap="familyReport" disabled="{{busy}}">举报家谱名称</button>
+    </block>
+  </block>
+  <view class="hint" wx:if="{{inbox}}">核实后先修改资料、处理照片或更改谱名，再确认结果。涉及本人隐私的申请请到「隐私与资料管理」核实。</view>
+  <view class="section-label">{{inbox?'本谱举报 · 待处理优先':'我的记录'}}</view>
+  <view class="hint" wx:if="{{!rows.length && !busy && !message}}">暂无记录</view>
+  <view wx:for="{{rows}}" wx:key="id" class="panel sheet">
+    <view class="headline"><view>{{item.label}}</view><text class="tag">{{item.result || '待处理'}}</text></view>
+    <view class="hint">{{item.category}} · {{item.date}} · 编号 {{item.id}}</view>
+    <block wx:if="{{inbox && !item.result}}">
+      <button wx:if="{{item.available}}" class="refresh" data-id="{{item.id}}" bindtap="view" disabled="{{busy}}">{{item.subject==='family'?'前往我的修改谱名':'查看当前内容'}} 〉</button>
+      <view wx:else class="hint">内容已不可见</view>
+      <view class="actions">
+        <button wx:if="{{item.available}}" class="btn-soft grow" bindtap="resolve" data-id="{{item.id}}" data-result="复核后保留" disabled="{{busy}}">复核后保留</button>
+        <button class="btn-primary grow" bindtap="resolve" data-id="{{item.id}}" data-result="已调整或撤下" disabled="{{busy || !item.changed}}">已调整或撤下</button>
+      </view>
+    </block>
+  </view>
+  <view class="headline">
+    <button wx:if="{{offset}}" class="refresh" data-delta="-20" bindtap="browse" disabled="{{busy}}">上一页</button>
+    <button wx:if="{{more}}" class="refresh" data-delta="20" bindtap="browse" disabled="{{busy}}">下一页</button>
+  </view>
+</view>
