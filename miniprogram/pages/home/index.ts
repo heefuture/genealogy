@@ -60,11 +60,12 @@ Page({
     this.paint(family)
     return this.refreshMemory(family)
   },
-  memorySeq:0, featuredEntry:null as Entry|null,
+  memorySeq:0, canStartMemory:false, featuredEntry:null as Entry|null,
   onHide(){this.clearMemory()},
   clearMemory(){
     ++this.memorySeq
     this.featuredEntry=null
+    this.canStartMemory=false
     this.setData({memoryOnline:false,memoryTitle:''})
   },
   async refreshMemory(f:Family){
@@ -76,6 +77,7 @@ Page({
       const {entry,role}=await featured(f.id)
       if(seq!==this.memorySeq||current()?.id!==f.id)return
       this.featuredEntry=entry
+      this.canStartMemory=!entry && role!=='member'
       this.setData({memoryTitle:entry?entry.kind+' · '+entry.title:
         role==='member'?'家族记忆暂未收录':'记下第一句家训'})
     }catch{ /* The list retries on open. */ }
@@ -83,6 +85,10 @@ Page({
   memories(e:WechatMiniprogram.TouchEvent){
     if(!accountId()||current()?.id!==familyId)return
     const entry=this.featuredEntry
+    if(e.currentTarget.dataset.read && this.canStartMemory){
+      wx.navigateTo({url:'/pages/memory/index?family='+familyId+'&create=1&kind=0'})
+      return
+    }
     wx.navigateTo({url:entry && e.currentTarget.dataset.read?pageUrl(familyId,entry):
       '/pages/memories/index?family='+familyId})
   },

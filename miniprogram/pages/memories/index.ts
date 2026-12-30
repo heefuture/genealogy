@@ -1,7 +1,6 @@
-import {current,themeOf,accountId} from '../../core/session'
+import {current,themeOf,accountId,notifyError} from '../../core/session'
 import {paintBars} from '../../core/palette'
 import {ask} from '../person/helpers'
-import {notifyError} from '../../core/session'
 import {memory,Feedback,target,card,kinds,search,pageUrl} from '../../core/memories'
 
 Page({
@@ -41,7 +40,7 @@ Page({
       const result=await search(this.family,tab,this.data.q.trim(),offset)
       if(ticket!==this.seq||!this.valid())return
       const edit=result.role!=='member'
-      const entries=this.data.entries.concat(result.items.map(card))
+      const entries=append?this.data.entries.concat(result.items.map(card)):result.items.map(card)
       this.setData({entries,edit,owner:result.role==='owner',loading:false,more:result.more,
         tabs:['全部',...kinds,...(edit?['草稿']:[]),...(result.role==='owner'?['反馈']:[])]})
     }catch(e){
@@ -60,7 +59,10 @@ Page({
     this.setData({tab,q:''})
     return this.load(false)
   },
-  input(e:WechatMiniprogram.Input){this.setData({q:e.detail.value,more:false})},
+  input(e:WechatMiniprogram.Input){
+    ++this.seq
+    this.setData({q:e.detail.value,more:false,loading:false})
+  },
   find(){return this.load(false)},
   clear(){this.setData({q:''});return this.find()},
   more(){if(this.data.more && !this.data.loading)return this.load(true);return undefined},

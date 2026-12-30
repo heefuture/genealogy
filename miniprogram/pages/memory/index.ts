@@ -50,7 +50,11 @@ Page({
       this.setData({theme,name:f.name})
       const result=this.ref?await readEntry(this.family,this.ref):await featured(this.family)
       if(!this.live(seq))return
-      if(this.data.mode==='edit' && result.role==='member')throw Error('修谱权限已变化，请返回列表')
+      if(this.data.mode==='edit' && result.role==='member'){
+        this.guard(false)
+        this.setData({form:emptyMemory('家训'),editable:false,owner:false})
+        throw Error('修谱权限已变化，请返回列表')
+      }
       this.setData({owner:result.role==='owner',editable:result.role!=='member',loading:false})
       if(this.ref && result.entry)this.display(result.entry)
     }catch(e){
