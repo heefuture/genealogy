@@ -56,6 +56,7 @@
 .entry { margin: 0 24rpx; gap: 16rpx; }
 .entry + .entry,.more { border-top: 1rpx solid var(--line); }
 .profile { text-align: left; gap: 22rpx; padding: 25rpx 0; justify-content: flex-start; }
+.avatar { position: relative; }
 .short-code { font-size: 30rpx; }
 .display-name { font: bold 34rpx/1.35 var(--song); word-break: break-all; }
 .tag { margin-left: 12rpx; vertical-align: middle; }

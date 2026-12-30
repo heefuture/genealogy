@@ -1,0 +1,3 @@
+<view class="clip" aria-hidden="true">
+  <image wx:if="{{src}}" class="portrait" mode="aspectFill" src="{{src}}" />
+</view>

@@ -1,3 +1,4 @@
+import { avatarRef } from '../core/photo-avatars'
 import { Family, Person, matchesPerson, personHint, personNo } from '../core/model'
 
 export interface Point { x: number; y: number }
@@ -243,10 +244,11 @@ export class Atlas {
   }
   results(branches:boolean,query:string){
     const {people}=this.family
-    if(!branches)return people.reduce((rows: {id:number; name:string; desc:string; action:string}[],p,id)=>{
+    if(!branches)return people.reduce((rows: {id:number; name:string; desc:string; action:string; initial:string; avatar:ReturnType<typeof avatarRef>}[],p,id)=>{
       if(matchesPerson(this.family,id,query)){
         const hint=personHint(this.family,id)
-        rows.push({id,name:p.name,desc:personNo(id)+' · '+meta(p)+(hint?' · '+hint:''),action:'定位'})
+        rows.push({id,name:p.name,initial:Array.from(short(p.name))[0],avatar:avatarRef(this.family,id),
+          desc:personNo(id)+' · '+meta(p)+(hint?' · '+hint:''),action:'定位'})
       }
       return rows
     },[])
@@ -279,7 +281,7 @@ export class Atlas {
     const mode=(compact?'vertical':shortLine?'mini':g.linear?'wide':'normal')+
       (k<.68?' sparse':'')+(this.trace?' tracing':'')
     const win=this.window
-    const transform={style,mode,vertical:compact,condensed:compact||shortLine,
+    const transform={style,mode,vertical:compact,condensed:compact||shortLine,portraits:k>=.55&&!compact&&!shortLine,
       percent:k<.01?'<1%':Math.round(k*100)+'%',tiny:k<.10&&!this.trace}
     if(win&&win.left<=viewport.left&&win.right>=viewport.right&&win.top<=viewport.top&&win.bottom>=viewport.bottom&&
        (win.right-win.left<rx*8||g.nodes.length<=100))return transform
@@ -292,7 +294,7 @@ export class Atlas {
       const text=short(p.name)
       cards.push({
         id:n.i,x:n.x,y:n.y,name:p.name,meta:meta(p),initial:Array.from(text)[0],mine,
-        tag:text,vertical:Array.from(text).slice(0,4).join('\n'),
+        avatar:avatarRef(this.family,n.i),tag:text,vertical:Array.from(text).slice(0,4).join('\n'),
         color:gender(p)+(lit?' on':'')+(this.selected===n.i?' selected':''),
         label:[p.name,personNo(n.i),meta(p),mine?'我':'',lit?'关系路径':''].filter(Boolean).join('，')
       })

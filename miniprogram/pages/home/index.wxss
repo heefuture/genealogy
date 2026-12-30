@@ -108,6 +108,7 @@
   font-family: var(--song); font-weight: 600;
 }
 .portrait {
+  position: relative;
   border-radius: 50%; background: var(--mist); color: var(--branch-ink);
   border: 2rpx solid var(--card); box-shadow: 0 0 0 2rpx var(--line);
   font-size: 42rpx; width: 88rpx; height: 88rpx;

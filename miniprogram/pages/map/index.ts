@@ -13,7 +13,7 @@ Page({
   data: {
     theme: 'paper' as Theme,
     name: '', total: 0, count: 0, hasMe: false, mine: false, folded: 0, ready: false,
-    style: '', mode: '', percent: '', tiny: false, condensed: false, vertical: false,
+    style: '', mode: '', percent: '', tiny: false, condensed: false, vertical: false, portraits: false,
     cards: [] as unknown[], rails: [] as unknown[], markers: [] as unknown[],
     tracing: false, detail: null as ReturnType<Atlas['details']> | null,
     sheet: '' as Sheet, query: '', rows: [] as Row[], matches: 0, guard: false

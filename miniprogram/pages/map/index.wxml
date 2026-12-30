@@ -42,7 +42,7 @@
         data-id="{{item.id}}" catchtap="select">
         <text wx:if="{{condensed}}" class="sign">{{vertical ? item.vertical : item.tag}}</text>
         <block wx:else>
-          <view class="monogram">{{item.initial}}</view>
+          <view class="monogram">{{item.initial}}<private-avatar wx:if="{{portraits && item.avatar}}" reference="{{item.avatar}}" /></view>
           <view class="card-body">
             <view class="person ellipsis">{{item.name}}</view>
             <view class="meta ellipsis">{{item.meta}}</view>
@@ -112,6 +112,7 @@
         <view class="hint" wx:else>共 {{matches}} 人，定位时自动展开所在分支。</view>
         <scroll-view class="results" scroll-y bindscrolltolower="more">
           <button class="row" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="choose">
+            <view wx:if="{{sheet === 'find'}}" class="avatar">{{item.initial}}<private-avatar wx:if="{{item.avatar}}" reference="{{item.avatar}}" /></view>
             <view class="grow">
               <view>{{item.name}}</view>
               <view class="muted">{{item.desc}}</view>

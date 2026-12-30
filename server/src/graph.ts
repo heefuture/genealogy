@@ -6,6 +6,7 @@ type YearPrecision = 'unrecorded' | 'exact' | 'approximate' | 'unknown'
 const sexes = {male:'男',female:'女',unspecified:'未注明'} as const
 const lives = {living:'在世',deceased:'已故',unknown:'待考'} as const
 type Card = {
+  avatar:string|null
   id:string; person_no:number; version:string; withdrawn:boolean
   display_name:string|null; alias:string|null; generation:number|null
   sex:keyof typeof sexes; life:keyof typeof lives; branch:string|null
@@ -80,6 +81,7 @@ function profile(input:unknown, self:boolean) {
 function person(row:Card) {
   const hidden = row.withdrawn || row.life === 'unknown'
   return {
+    ...(!hidden && row.avatar ? {avatar:row.avatar} : {}),
     name:hidden ? code(row.person_no) : row.display_name || row.alias || code(row.person_no),
     alias:hidden || !row.display_name ? '' : row.alias || '',
     gen:row.withdrawn || !row.generation ? '' : String(row.generation),
@@ -103,7 +105,10 @@ async function read(db:PoolClient, family:string, role:string) {
   const editor = role === 'owner' || role === 'editor'
   if (!editor && role !== 'member') throw new ApiError(403,'NO_PERMISSION','没有本谱权限')
   const {rows} = await db.query<Card>(`
-    SELECT id, person_no, version, withdrawn_at IS NOT NULL AS withdrawn, display_name, alias,
+    SELECT (SELECT p.id FROM public.person_photos p JOIN public.photo_batches b ON b.id=p.batch_id
+              WHERE p.family_id=$1 AND p.person_id=persons.id AND p.avatar
+                AND b.state='complete' AND p.state='visible' AND ($2 OR p.scope='members')) AS avatar,
+      id, person_no, version, withdrawn_at IS NOT NULL AS withdrawn, display_name, alias,
       generation, sex, life, branch, source, bio, death_year, death_precision, birth_scope,
       CASE WHEN $2 OR birth_scope='members' THEN birth_year END AS birth_year,
       CASE WHEN $2 OR birth_scope='members' THEN birth_precision END AS birth_precision,

@@ -1,3 +1,4 @@
+import { avatarRef } from './photo-avatars'
 import { matchesPerson, personHint, personNo } from './model'
 import type { Family, Person, RelationKind } from './model'
 
@@ -45,7 +46,7 @@ export function card(f: Family, id: number, kind?: RelationKind) {
     kind === 'parents' ? bySex(p, '父亲', '母亲', '家长') :
     bySex(p, '儿子', '女儿', '子女')
   return {
-    id, name: p.name, me: f.me === id, label, gen, no: personNo(id),
+    id, name: p.name, me: f.me === id, label, gen, no: personNo(id), avatar: avatarRef(f, id),
     initial: /^成员 \d+$/.test(p.name) ? p.name.slice(3) : Array.from(p.name)[0] || '家',
   }
 }

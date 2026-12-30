@@ -1,1 +1,4 @@
-{"navigationBarTitleText":"族人名录"}
+{
+  "navigationBarTitleText": "族人名录",
+  "usingComponents": { "private-avatar": "/components/private-avatar/index" }
+}

@@ -1,6 +1,6 @@
 <template name="card">
   <button class="kin-card {{focused ? 'kin-current' : ''}}" bindtap="selectPerson" data-id="{{person.id}}" aria-label="{{person.name}}，{{person.label}}，{{focused ? '查看资料' : '换到此人'}}">
-    <view class="portrait {{person.initial.length > 1 ? 'short-code' : ''}}">{{person.initial}}</view>
+    <view class="portrait {{person.initial.length > 1 ? 'short-code' : ''}}">{{person.initial}}<private-avatar wx:if="{{person.avatar}}" reference="{{person.avatar}}" /></view>
     <view class="kin-name">{{person.name}}</view>
     <view class="kin-label">{{person.label}}</view>
   </button>
@@ -96,7 +96,7 @@
 
       <view wx:if="{{relatives}}" class="panel kin-list">
         <button class="kin-item selected" bindtap="showProfile" data-id="{{relatives.focus.id}}">
-          <view class="portrait">{{relatives.focus.initial}}</view>
+          <view class="portrait">{{relatives.focus.initial}}<private-avatar wx:if="{{relatives.focus.avatar}}" reference="{{relatives.focus.avatar}}" /></view>
           <view class="item-info">
             <view class="item-name">{{relatives.focus.name}}</view>
             <view class="item-desc">{{relatives.focus.gen}} · {{relatives.focus.no}}</view>
@@ -106,7 +106,7 @@
         <view wx:if="{{!relatives.rows.length}}" class="list-note">尚未添加亲属</view>
         <view wx:for="{{relatives.rows}}" wx:key="id" class="kin-item">
           <button class="item-main" data-id="{{item.id}}" bindtap="showProfile">
-            <view class="portrait">{{item.initial}}</view>
+            <view class="portrait">{{item.initial}}<private-avatar wx:if="{{item.avatar}}" reference="{{item.avatar}}" /></view>
             <view class="item-info">
               <view class="item-name">{{item.name}}<text class="tag" wx:if="{{item.me}}">我</text></view>
               <view class="item-desc">{{item.gen}} · {{item.no}}</view>

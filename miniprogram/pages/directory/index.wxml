@@ -16,7 +16,7 @@
     <view wx:if="{{matches.rows.length}}" class="panel results">
       <view class="entry" wx:for="{{matches.rows}}" wx:key="id">
         <button class="profile grow" bindtap="profile" data-id="{{item.id}}" aria-label="查看{{item.name}}，{{item.no}}">
-          <view class="avatar {{item.initial.length > 1 ? 'short-code' : ''}}">{{item.initial}}</view>
+          <view class="avatar {{item.initial.length > 1 ? 'short-code' : ''}}">{{item.initial}}<private-avatar wx:if="{{item.avatar}}" reference="{{item.avatar}}" /></view>
           <view class="grow">
             <view class="display-name">{{item.name}}<text wx:if="{{item.me}}" class="tag">我</text></view>
             <view class="meta">{{item.gen}} · {{item.no}}</view>

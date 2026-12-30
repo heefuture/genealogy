@@ -59,6 +59,7 @@
   font-family:var(--song);text-align:center;line-height:1.3
 }
 .card-body{width:94%;min-width:0}
+.avatar,.monogram{position:relative}
 .monogram{
   width:42px;height:42px;border-radius:50%;background:var(--accent-surface);
   border:1px solid var(--edge);color:var(--red);font-size:23px;margin-bottom:5px
