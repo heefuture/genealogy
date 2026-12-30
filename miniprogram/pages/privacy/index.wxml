@@ -5,6 +5,7 @@
   <view wx:if="{{mine}}" class="hint">最近 100 条申请。退出家谱后仍可凭账号核对编号和状态。</view>
   <view wx:elif="{{guest}}" class="hint">请向家谱管理员索取专用码。无需加入家谱，72 小时内可提交一次。请自行保管，最近一次处理后 30 天内可凭原码查进度。</view>
   <view wx:else class="hint">「我」仅用于定位。请选中本人的谱号，或代已授权的家人提出申请。说明仅你与本谱管理员可见。</view>
+  <button wx:if="{{owner}}" class="panel row" bindtap="review"><text class="grow">管理本谱申请</text><text class="muted">核实与亲属专用码</text>〉</button>
   <view wx:if="{{!mine}}" class="panel sheet">
     <block wx:if="{{guest}}">
       <input class="input" value="{{code}}" bindinput="enter" disabled="{{busy}}" maxlength="64" placeholder="粘贴 32 位亲属专用码" />

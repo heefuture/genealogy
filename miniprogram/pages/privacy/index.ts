@@ -51,6 +51,7 @@ Page({
   choose(e:WechatMiniprogram.TouchEvent){this.setData({kind:e.currentTarget.dataset.kind,message:''})},
   text(e:WechatMiniprogram.Input){this.setData({note:e.detail.value})},
   enter(e:WechatMiniprogram.Input){this.setData({code:e.detail.value.trim(),message:'',guestResult:''})},
+  review(){if(this.data.owner&&!this.data.busy)wx.navigateTo({url:'/pages/privacy-review/index'})},
   lookup(){return this.send(true)},
   submit(){return this.send(false)},
   async send(lookup:boolean){

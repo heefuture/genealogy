@@ -1,0 +1,3 @@
+@import "../privacy/index.wxss";
+.btn-soft,.btn-primary,.pick{margin-top:22rpx}
+.notice{word-break:break-all}

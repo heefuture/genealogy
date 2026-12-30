@@ -1,0 +1,76 @@
+<view class="page theme-{{theme}}">
+  <view class="headline">
+    <button wx:if="{{selected || issuing}}" class="refresh" bindtap="open" disabled="{{busy}}">‹ 申请列表</button>
+    <button wx:else class="refresh" bindtap="home">‹ 回到家谱</button>
+    <button class="refresh" disabled="{{busy}}" bindtap="turn" data-delta="0">刷新</button>
+  </view>
+  <block wx:if="{{issuing}}">
+    <view class="title">亲属专用码</view>
+    <view class="hint">先通过已知渠道核对亲属，再当面或私下交付。仅限此人提交一次申请，72 小时有效，不能用来入谱或查看资料。</view>
+    <view class="panel sheet">
+      <picker range="{{people}}" range-key="label" bindchange="pick" disabled="{{busy}}"><view class="pick">{{label || '选择对应人物'}}　›</view></picker>
+      <button class="btn-primary" disabled="{{!no || busy}}" bindtap="issue">生成专用码</button>
+      <view wx:if="{{code}}" class="notice">{{code}}</view>
+      <button wx:if="{{code}}" class="btn-soft" disabled="{{busy}}" bindtap="copy">复制专用码</button>
+      <view class="hint" wx:if="{{code}}">离开本页后不再显示。复制会写入剪贴板，请及时清除。</view>
+      <button class="refresh" disabled="{{!no || busy}}" data-revoke="1" bindtap="issue">撤销当前人物未用的码</button>
+    </view>
+  </block>
+  <block wx:elif="{{selected}}">
+    <view class="headline"><view class="title">{{privacyKinds[selected.kind]}}</view><text class="tag">{{states[selected.status]}}</text></view>
+    <view class="panel sheet">
+      <view>{{selected.label}}</view>
+      <view class="hint">申请 {{selected.id}} · {{selected.guest?'未入谱亲属':'账号 '+selected.applicant}} · {{selected.date}}</view>
+      <view>{{selected.note}}</view>
+      <view wx:if="{{selected.method}}" class="hint">{{selected.method}}</view>
+      <view wx:if="{{selected.result}}" class="notice">{{selected.result}}</view>
+    </view>
+    <block wx:if="{{selected.status==='pending' || selected.status==='verified'}}">
+      <view class="section-label">核实本人或代理权限</view>
+      <view class="hint">书签、账号与专用码均不能证明身份。交接后请重新核实。无需收集证件照片。</view>
+      <view wx:if="{{selected.stale}}" class="notice">人物有变更，请核对当前资料。</view>
+      <picker range="{{methods}}" bindchange="method" disabled="{{busy}}"><view class="pick">{{method || '选择实际核实方式'}}　›</view></picker>
+      <button class="btn-soft" disabled="{{busy || !method}}" bindtap="act" data-action="verify">{{selected.status==='pending'?'确认已核实':'重新核实'}}</button>
+      <block wx:if="{{selected.status==='verified' && selected.kind!=='appeal' && !selected.stale}}">
+        <button class="btn-primary" wx:if="{{!plan}}" disabled="{{busy}}" bindtap="act" data-action="preview">查看影响范围</button>
+        <view wx:else class="panel sheet">
+          <view>涉及 {{plan.links}} 条关系 · {{plan.photos}} 张照片 · {{plan.issues}} 条建议</view>
+          <view class="hint">{{selected.kind==='delete'?'解除关系，清除人物资料、照片及关联建议内容，原谱号留空。':'保留匿名关系，隐藏资料、照片和关联建议。'}}</view>
+          <view>归档 {{plan.articles.length}} 篇记忆，关闭相关反馈</view>
+          <view class="hint" wx:for="{{plan.articles}}" wx:key="index">《{{item}}》</view>
+          <view class="hint">按姓名或别名匹配，包含历史版本和草稿。删除时还将遮盖命中文字。请核对同名误匹配及其他称谓，有疑问请暂停操作。</view>
+          <input type="number" class="input" value="{{typed}}" bindinput="typed" placeholder="输入本次处理的谱号数字" />
+          <button class="btn-primary" bindtap="act" data-action="apply" disabled="{{busy || !typed}}">{{selected.kind==='delete'?'核对并删除':'核对并隐藏'}}</button>
+        </view>
+      </block>
+      <view class="section-label">处理说明</view>
+      <textarea class="input note" maxlength="100" value="{{result}}" bindinput="result" placeholder="填写复核结果或未通过原因，无需填写联系方式" />
+      <button wx:if="{{selected.status==='verified' && selected.kind==='appeal'}}" class="btn-primary" disabled="{{busy}}" bindtap="act" data-action="complete">已处理申诉，发送回执</button>
+      <button class="refresh" disabled="{{busy}}" bindtap="act" data-action="reject">不通过并记录原因</button>
+    </block>
+    <block wx:elif="{{selected.status==='cleaning'}}">
+      <view class="section-label">删除后核对</view>
+      <view class="notice" wx:if="{{selected.files}}">尚有 {{selected.files}} 张照片待清理，请稍后刷新。</view>
+      <view class="hint">请核查其他人物简介、间接称谓、缓存及备份。需等副本已清理或到期，确认恢复时不会重新带回资料，再办结。</view>
+      <input type="number" class="input" value="{{typed}}" bindinput="typed" placeholder="重新输入原谱号数字" />
+      <button class="btn-primary" bindtap="act" data-action="finish" disabled="{{busy || selected.files || !typed}}">确认清理项已完成</button>
+    </block>
+  </block>
+  <block wx:else>
+    <view class="title">隐私申请</view>
+    <button wx:if="{{people.length}}" class="panel row" bindtap="open" data-issue="1"><text class="grow">亲属专用码</text><text class="muted">生成或撤销</text>〉</button>
+    <view class="section-label">本谱申请 · 待处理优先</view>
+    <view wx:if="{{!rows.length && !busy && !message}}" class="hint">暂无申请</view>
+    <view class="panel">
+      <button wx:for="{{rows}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="open">
+        <view class="grow"><view>{{item.label}}</view><view class="muted">{{privacyKinds[item.kind]}} · {{item.date}}</view></view>
+        <text class="tag">{{states[item.status]}}</text>〉
+      </button>
+    </view>
+    <view class="headline">
+      <button wx:if="{{offset}}" class="refresh" data-delta="-20" bindtap="turn" disabled="{{busy}}">上一页</button>
+      <button wx:if="{{more}}" class="refresh" data-delta="20" bindtap="turn" disabled="{{busy}}">下一页</button>
+    </view>
+  </block>
+  <view class="notice" wx:if="{{message}}">{{message}}</view>
+</view>
