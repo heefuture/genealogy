@@ -54,7 +54,7 @@
             disabled="{{busy}}" confirm-type="done" adjust-position="{{false}}" bindkeyboardheightchange="keyboardChanged"
             bindinput="input" bindconfirm="save" />
         </view>
-        <view wx:if="{{online}}" class="hint">家谱将保存到服务器，仅本谱成员可查看。当前为开发联调，请仅使用虚构资料。</view>
+        <view wx:if="{{online}}" class="hint">谱名检查通过后保存，仅本谱成员可查看。当前为开发联调，请仅使用虚构资料。</view>
         <view wx:else class="hint">练习谱仅保存在本机，暂不支持云端同步。请使用虚构资料，清除缓存后记录会丢失。</view>
         <button class="btn-primary submit" bindtap="save" loading="{{busy}}" disabled="{{busy || !valid}}">创建私有家谱</button>
       </view>

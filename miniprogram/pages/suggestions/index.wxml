@@ -73,7 +73,7 @@
       </block>
     </block>
     <block wx:if="{{kind==='profile' || next!==-1}}">
-      <label class="section-label" for="evidence">核对依据 · 必填</label>
+      <label class="section-label" for="evidence">核对依据 · 必填 · 提交前检查文字</label>
       <textarea class="input field" id="evidence" value="{{evidence}}" maxlength="150" placeholder="例如，已向两位长辈核实" placeholder-class="muted" disabled="{{busy}}" bindinput="evidence"/>
       <view class="hint">经其他修谱人核实后生效。请勿填写电话、身份证号等敏感信息。</view>
       <button class="btn-primary" bindtap="send" loading="{{busy}}" disabled="{{busy}}">提交建议</button>

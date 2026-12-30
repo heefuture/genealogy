@@ -1,3 +1,4 @@
+import type {TextReviewer} from './text-review.js'
 import {registerPrivacy} from './privacy.js'
 import {registerMemories} from './memories.js'
 import type {Reviewer} from './memory-review.js'
@@ -18,7 +19,7 @@ import { ready, type Migration } from './schema.js'
 import type { IdentityProvider } from './wechat.js'
 
 export function buildApi(pool: Pool, migrations: Migration[], provider: IdentityProvider | null,
-  photos: PhotoOptions = photoOptions({},'127.0.0.1'), reviewMemory?:Reviewer) {
+  photos: PhotoOptions = photoOptions({},'127.0.0.1'), reviewMemory?:Reviewer, reviewText?:TextReviewer) {
   const app = createApp(() => ready(pool,migrations))
   const authenticate = registerAuth(app,pool,provider)
   const sweep=registerPhotos(app,pool,authenticate,photos)
@@ -38,11 +39,11 @@ export function buildApi(pool: Pool, migrations: Migration[], provider: Identity
   })
   registerPrivacy(app,pool,authenticate,sweep)
   registerMemories(app,pool,authenticate,reviewMemory)
-  registerFamilies(app,pool,authenticate,graph)
+  registerFamilies(app,pool,authenticate,graph,reviewText)
   registerInvites(app,pool,authenticate)
   registerApplications(app,pool,authenticate)
-  registerSuggestions(app,pool,authenticate)
-  registerReview(app,pool,authenticate)
+  registerSuggestions(app,pool,authenticate,reviewText)
+  registerReview(app,pool,authenticate,reviewText)
   registerSuccession(app,pool,authenticate)
   return app
 }

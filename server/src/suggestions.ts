@@ -5,6 +5,9 @@ import { ApiError } from './errors.js'
 import { access, forbidden, id, invalid, object, transaction } from './families.js'
 import { graph, checkEdge, edges, profile } from './graph.js'
 
+import {checkedWrite,proposedText,type RequireText} from './checked-write.js'
+import type {TextReviewer} from './text-review.js'
+
 export type Authenticate = (request:FastifyRequest) => Promise<string>
 export const suggestionsPath = '/v1/families/:id/suggestions'
 const fields = ['name','alias','gen','sex','branch','birth','death','source','bio'] as const
@@ -158,7 +161,7 @@ export function present(c:Context,row:Issue) {
     current:current.includes(old!)?label(old!):current.map(label).join('、')||'无此关系'}
 }
 
-async function submit(c:Context,body:Input) {
+async function submit(c:Context,body:Input,check:RequireText) {
   const {key,hash}=requestKey(body)
   const history=(await issues(c)).filter(i=>i.author_id===c.account)
   const existing=history.find(i=>i.request_id===key)
@@ -176,6 +179,7 @@ async function submit(c:Context,body:Input) {
     i.proposed_value===x.proposed_value && i.link_kind===x.link_kind && i.old_id===x.old_id && i.next_id===x.next_id)) {
     throw new ApiError(400,'ALREADY_PENDING','已提交相同建议，请等待处理')
   }
+  check('suggestion',{...proposedText(x.field,x.proposed_value),evidence})
   const {rows:[result]}=await c.db.query<{id:string}>(`INSERT INTO issues
     (family_id,author_id,person_id,kind,field,before_value,proposed_value,link_kind,old_id,next_id,
       evidence,base_version,person_versions,request_id,request_hash)
@@ -187,7 +191,7 @@ async function submit(c:Context,body:Input) {
   return present(c,(await issues(c,result!.id))[0]!)
 }
 
-export function registerSuggestions(app:FastifyInstance,pool:Pool,authenticate:Authenticate) {
+export function registerSuggestions(app:FastifyInstance,pool:Pool,authenticate:Authenticate,reviewText?:TextReviewer) {
   app.get(suggestionsPath,async request=>{
     const account=await authenticate(request), family=id(object(request.params).id)
     return transaction(pool,false,async db=>{
@@ -200,6 +204,7 @@ export function registerSuggestions(app:FastifyInstance,pool:Pool,authenticate:A
     const body=object(request.body)
     object(body,['requestId','version','person','kind','evidence',
       ...(body.kind==='profile'?['field','value','allowDuplicate']:['op'])])
-    return transaction(pool,true,async db=>submit(await context(db,family,account,true),body))
+    return checkedWrite(request,account,authenticate,reviewText,check=>
+      transaction(pool,true,async db=>submit(await context(db,family,account,true),body,check)))
   })
 }

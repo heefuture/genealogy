@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {startCluster} from '../server/dist/integration/cluster.js'
 import {buildApi} from '../server/dist/src/api.js'
+import {textReviewer} from '../server/dist/src/text-review.js'
 import {memoryReviewer} from '../server/dist/src/memory-review.js'
 import {photoOptions} from '../server/dist/src/photos.js'
 import {migrate,readMigrations} from '../server/dist/src/schema.js'
@@ -21,7 +22,8 @@ try {
   const migrations=readMigrations()
   await migrate(admin,migrations,'genealogy_api')
   const app=buildApi(runtime,migrations,{appId:'demo-photos',exchange:async()=> 'temporary-demo-user'},
-    photoOptions({PHOTO_DIR:dir,PHOTO_REVIEW:'local-fixtures'},host), memoryReviewer({MEMORY_REVIEW:'local-fixtures'},host))
+    photoOptions({PHOTO_DIR:dir,PHOTO_REVIEW:'local-fixtures'},host), memoryReviewer({MEMORY_REVIEW:'local-fixtures'},host),
+    textReviewer({TEXT_REVIEW:'local-fixtures'},host))
   cleanups.push(()=>app.close())
   const origin=await app.listen({host,port:smoke?0:3000})
   if (smoke) {

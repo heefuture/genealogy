@@ -3,6 +3,9 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Pool, PoolClient } from 'pg'
 import { ApiError } from './errors.js'
 
+import {checkedWrite,type RequireText} from './checked-write.js'
+import type {TextReviewer} from './text-review.js'
+
 type Body = Record<string, unknown>
 type Role = 'owner' | 'editor' | 'member'
 type Access = { role: Role; version: number; memberVersion: number }
@@ -11,7 +14,7 @@ type RequestKey = { account: string; action: 'create' | 'command'; scope: string
 
 export interface GraphAdapter {
   read(db: PoolClient, familyId: string, role: string): Promise<unknown[]>
-  write(db: PoolClient, familyId: string, accountId: string, cmd: Body): Promise<Target>
+  write(db: PoolClient, familyId: string, accountId: string, cmd: Body, checkText:RequireText): Promise<Target>
 }
 
 export function invalid(message = '请检查请求参数'): never {
@@ -114,7 +117,7 @@ async function snapshot(db: PoolClient, family: string, account: string, graph?:
   return {...row, people: graph ? await graph.read(db, family, row.role) : []}
 }
 
-async function create(db: PoolClient, account: string, body: Body) {
+async function create(db: PoolClient, account: string, body: Body, checkText:RequireText) {
   const title = name(body.name)
   const k = key(account, 'account', body)
   // A new family has no row to lock yet. Serialize only creation attempts from this account.
@@ -124,6 +127,7 @@ async function create(db: PoolClient, account: string, body: Body) {
   const recent = await db.query(`SELECT 1 FROM public.request_records
     WHERE account_id=$1 AND action='create' AND created_at > now()-interval '1 minute' LIMIT 10`, [account])
   if (recent.rows.length >= 10) throw new ApiError(429, 'RATE_LIMITED', '创建过于频繁，请稍后再试')
+  checkText('family',{name:title})
   const {rows:[row]} = await db.query('INSERT INTO public.families(name) VALUES ($1) RETURNING id', [title])
   await db.query("INSERT INTO public.family_members(family_id,account_id,role) VALUES ($1,$2,'owner')", [row.id, account])
   await record(db, k, row.id, 'create', {targetType:'family', targetId:row.id}, 1)
@@ -169,7 +173,7 @@ async function changeRole(db: PoolClient, family: string, cmd: Body) {
   return target
 }
 
-async function change(db: PoolClient, family: string, account: string, body: Body, members: boolean, graph?: GraphAdapter) {
+async function change(db: PoolClient, family: string, account: string, body: Body, members: boolean, checkText:RequireText, graph?: GraphAdapter) {
   const current = await access(db, family, account, true)
   const cmd = members ? body : object(body.cmd)
   const action = members ? 'member' : cmd.type
@@ -202,12 +206,13 @@ async function change(db: PoolClient, family: string, account: string, body: Bod
     target = {targetType:'member', targetId:await changeRole(db, family, cmd)}
   } else if (action === 'rename') {
     object(cmd, ['type','name'])
+    checkText('family',{name:name(cmd.name)})
     await db.query('UPDATE public.families SET name=$2 WHERE id=$1', [family, name(cmd.name)])
   } else if (action === 'defaultTheme') {
     object(cmd, ['type','value'])
     await db.query('UPDATE public.families SET default_theme=$2 WHERE id=$1', [family, theme(cmd.value)])
   } else if (isGraph && graph) {
-    target = await graph.write(db, family, account, cmd)
+    target = await graph.write(db, family, account, cmd, checkText)
   } else invalid()
   await db.query(`UPDATE public.families SET version=version+1,
     graph_version=graph_version+$2, access_version=access_version+$3 WHERE id=$1`,
@@ -227,7 +232,7 @@ export async function roster(db:PoolClient, family:string) {
 }
 
 export function registerFamilies(app: FastifyInstance, pool: Pool,
-  authenticate: (request: FastifyRequest) => Promise<string>, graph?: GraphAdapter) {
+  authenticate: (request: FastifyRequest) => Promise<string>, graph?: GraphAdapter, reviewText?:TextReviewer) {
   const path = '/v1/families'
   app.get(path, async request => {
     const account = await authenticate(request)
@@ -241,12 +246,12 @@ export function registerFamilies(app: FastifyInstance, pool: Pool,
   app.post(path, async request => {
     const account = await authenticate(request)
     const body = object(request.body, ['name','requestId'])
-    return transaction(pool, true, async db => {
-      const family = await create(db, account, body)
+    return checkedWrite(request,account,authenticate,reviewText,check=>transaction(pool, true, async db => {
+      const family = await create(db, account, body, check)
       // Recheck the current membership even when creation is replayed.
       await access(db, family, account, true)
       return snapshot(db, family, account, graph)
-    })
+    }))
   })
 
   app.get(path + '/:id', async request => {
@@ -270,10 +275,10 @@ export function registerFamilies(app: FastifyInstance, pool: Pool,
       const account = await authenticate(request)
       const family = id(object(request.params).id)
       const body = object(request.body, ['requestId','version','memberVersion',...(members ? ['accountId','role'] : ['cmd'])])
-      return transaction(pool, true, async db => {
-        await change(db, family, account, body, members, graph)
+      return checkedWrite(request,account,authenticate,reviewText,check=>transaction(pool, true, async db => {
+        await change(db, family, account, body, members, check, graph)
         return snapshot(db, family, account, graph)
-      })
+      }))
     })
   }
 }

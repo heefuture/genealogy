@@ -1,6 +1,8 @@
 import type {PoolClient} from 'pg'
 import {ApiError} from './errors.js'
 
+import type {RequireText} from './checked-write.js'
+
 type Fields = Record<string, unknown>
 type YearPrecision = 'unrecorded' | 'exact' | 'approximate' | 'unknown'
 const sexes = {male:'男',female:'女',unspecified:'未注明'} as const
@@ -228,7 +230,7 @@ async function change(db:PoolClient, family:string, slots:Slot[], op:unknown, ne
 
 // Called inside the family transaction after checking membership, taking the family
 // lock, and comparing the submitted family version. A failed link rolls back the card.
-async function write(db:PoolClient, family:string, account:string, cmd:Fields) {
+async function write(db:PoolClient, family:string, account:string, cmd:Fields, checkText:RequireText) {
   check(cmd.type === 'add' || cmd.type === 'edit' || cmd.type === 'relation','未知人物操作')
   const {rows:slots} = await db.query<Slot>(`SELECT id,person_no,display_name,alias,hidden_at IS NOT NULL AS private_card,withdrawn_at IS NOT NULL AS withdrawn
     FROM public.persons WHERE family_id=$1 ORDER BY person_no`,[family])
@@ -244,6 +246,7 @@ async function write(db:PoolClient, family:string, account:string, cmd:Fields) {
   if (cmd.allowDuplicate !== true && (!original || proposed !== display(slots[cmd.id as number]!))) {
     check(!slots.some(row => !row.withdrawn && !row.private_card && display(row) === proposed),'谱中已有同名家人，请核对后确认')
   }
+  checkText('person',{name:fields.display_name,alias:fields.alias,branch:fields.branch,source:fields.source,bio:fields.bio})
   // Keys come exclusively from the fixed profile() object. All data are parameters.
   const columns = Object.keys(fields)
   const params = columns.map((_,i) => '$'+(i+3))

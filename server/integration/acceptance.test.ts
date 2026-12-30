@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {startCluster} from './cluster.js'
-import {buildApi} from '../src/api.js'
+import {buildApi} from './test-api.js'
 import {migrate, readMigrations} from '../src/schema.js'
 
 test('4.6 并发协作、按谱恢复和 300 人家谱', {timeout:120000}, async t=>{

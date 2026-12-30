@@ -102,6 +102,7 @@
         </view>
         <view wx:if="{{expanded}}" class="hint">填写月份需同时填写出生年。{{draft.life === '已故' ? '生卒年月对本谱成员可见。' : ''}}请勿录入身份证号、电话等敏感信息。</view>
       </block>
+      <view class="hint" wx:if="{{online && draft.life !== '待考'}}">保存前会检查姓名、别名、支系、来源和简介。请仅填写获准展示的内容。</view>
       <checkbox-group bindchange="confirmAdult">
         <label class="consent">
           <checkbox value="adult" checked="{{draft.adult}}" color="#9b3425"/>

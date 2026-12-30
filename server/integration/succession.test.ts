@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildApi } from '../src/api.js'
+import { buildApi } from './test-api.js'
 import { migrate, readMigrations } from '../src/schema.js'
 import { startCluster } from './cluster.js'
 

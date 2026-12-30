@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict'
 import type {TestContext} from 'node:test'
 import {startCluster} from './cluster.js'
+import type {TextReviewer} from '../src/text-review.js'
 import type {Reviewer} from '../src/memory-review.js'
 import type {PhotoOptions} from '../src/photos.js'
-import {buildApi} from '../src/api.js'
+import {buildApi} from './test-api.js'
 import {migrate,readMigrations} from '../src/schema.js'
 
-export async function withCollaboration(t:TestContext,photos?:PhotoOptions,review?:Reviewer) {
+export async function withCollaboration(t:TestContext,photos?:PhotoOptions,review?:Reviewer,text?:TextReviewer) {
   const {host,admin,runtime}=await startCluster(t)
   const migrations=readMigrations()
-  const app=buildApi(runtime,migrations,{appId:'family-test',exchange:async code=>code},photos,review)
+  const app=buildApi(runtime,migrations,{appId:'family-test',exchange:async code=>code},photos,review,text)
   t.after(async()=>{await app.close();await admin.end();await runtime.end()})
   await migrate(admin,migrations,'genealogy_api')
   const base=await app.listen({host,port:0})

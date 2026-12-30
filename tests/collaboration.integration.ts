@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {setTimeout as delay} from 'node:timers/promises'
 import {startCluster} from '../server/dist/integration/cluster.js'
-import {buildApi} from '../server/dist/src/api.js'
+import {buildApi} from '../server/dist/integration/test-api.js'
 import {migrate,readMigrations} from '../server/dist/src/schema.js'
 import * as user from '../miniprogram/core/session'
 

@@ -44,6 +44,8 @@ function failure(status:number, body:unknown) {
   }
   if (status === 409) return new ApiError(status,code,'家谱已更新，请重新打开核对')
   if (status === 404) return new ApiError(status,code,'照片已不可用，请刷新后重试')
+  if (status===503 && code==='TEXT_UNAVAILABLE') return new ApiError(status,code,'文字检查尚未配置，暂时无法保存')
+  if (status===503 && code==='TEXT_TIMEOUT') return new ApiError(status,code,'文字检查未完成，请稍后重试')
   if (status === 413) return new ApiError(status,code,'单张照片不能超过 8 MB')
   if (status === 503 && code === 'REVIEW_UNAVAILABLE') return new ApiError(status,code,'照片检查未配置，暂不能上传')
   if (status === 503 && code === 'REVIEW_TIMEOUT') return new ApiError(status,code,'照片检查超时，请重试')

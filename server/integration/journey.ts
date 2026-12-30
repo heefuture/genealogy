@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
 import type { Pool } from 'pg'
-import { buildApi } from '../src/api.js'
+import { buildApi } from './test-api.js'
 import { readMigrations } from '../src/schema.js'
 
 type Login = {token:string;accountId:string;expiresAt:string}

@@ -9,6 +9,7 @@
     <button class="row" wx:if="{{owner}}" bindtap="rename"><text class="grow">修改家谱名称</text>〉</button>
   </view>
   <view wx:if="{{editing}}" class="panel editor">
+    <view wx:if="{{online}}" class="hint">新谱名检查通过后生效。</view>
     <input class="input" maxlength="12" value="{{name}}" bindinput="input" placeholder="家谱名称" />
     <view class="actions"><button class="btn-soft grow" bindtap="cancel">取消</button><button class="btn-primary grow" bindtap="save" disabled="{{busy}}">保存名称</button></view>
   </view>
