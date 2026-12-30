@@ -30,7 +30,7 @@ try {
     if (reply.status!==200 || !(await reply.json()).accountId) throw Error('Demo failed')
     console.log('本机临时登录检查通过')
   } else {
-    console.log('本机家族记忆与照片联调 · '+origin+' · 仅用虚构资料')
+    console.log('本机隐私申请、家族记忆与照片联调 · '+origin+' · 仅用虚构资料')
     console.log('所有登录共用一个临时测试账号，模拟内容检查。按 Ctrl+C 后清理临时库和照片。')
     await shutdown.promise
   }

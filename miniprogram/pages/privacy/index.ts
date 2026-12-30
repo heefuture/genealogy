@@ -9,14 +9,14 @@ const empty={rows:[] as (Receipt & Partial<Case> & {label:string;date:string})[]
   guestResult:'',note:'',code:'',no:0,person:'',owner:false,more:false,offset:0,message:'',busy:false}
 Page({
   data:{...empty,theme:'paper',guest:false,mine:false,kind:'hide' as Kind,kinds,privacyKinds,states},
-  family:'',account:'',ticket:0,
+  family:'',account:'',ticket:0,retry:null as {key:string;id:string}|null,
   onLoad(options){
     this.family=current()?.id||''
     this.account=accountId()
     this.setData({guest:options.guest==='1',mine:options.guest!=='1'&&options.mine==='1'})
   },
   onShow(){return this.refresh()},
-  onHide(){++this.ticket;this.setData(empty)},
+  onHide(){++this.ticket;this.retry=null;this.setData(empty)},
   onUnload(){++this.ticket},
   async refresh(offset=0){
     if(this.data.guest)return
@@ -64,14 +64,19 @@ Page({
     try{
       if(!lookup && !await confirmAction(privacyKinds[kind],(guest?'提交到专用码对应的家谱':person)+'。请确认你是本人或获授权代理人，管理员将另行核实。','提交申请'))return
       if(ticket!==this.ticket)return
-      const body={kind,note,requestId:requestId()}
+      const key=JSON.stringify([this.family,this.account,kind,no,code,note])
+      if(this.retry?.key!==key)this.retry={key,id:requestId()}
+      const body={kind,note,requestId:this.retry.id}
       if(guest){
         const r=await guestPrivacy<Pick<Receipt,'id'|'status'>>(lookup?{code}:{code,...body})
-        if(ticket===this.ticket)this.setData({guestResult:'申请 '+r.id+' · '+states[r.status],note:''})
+        if(ticket!==this.ticket)return
+        this.retry=null
+        this.setData({guestResult:'申请 '+r.id+' · '+states[r.status],note:''})
       }else{
         checkFamily(this.family,this.account)
         await post(this.family,'submit',{...body,no})
         if(ticket!==this.ticket)return
+        this.retry=null
         this.setData({note:'',no:0,person:''})
         wx.showToast({title:'已提交申请',icon:'success'})
         await this.refresh()

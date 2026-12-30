@@ -6,7 +6,7 @@ import { availableFields, fields, sexes, displayName, entries, sameName, Field, 
 import { parseId, personRow, related, relativeRows, titles, ask } from '../person/helpers'
 
 function relations(f:Family,id:number) {
-  return relativeRows(f,id).map(r=>({...r,option:titles[r.kind]+' · '+displayName(f,r.id)}))
+  return relativeRows(f,id).filter(r=>!f.people[r.id].hidden).map(r=>({...r,option:titles[r.kind]+' · '+displayName(f,r.id)}))
 }
 
 Page({

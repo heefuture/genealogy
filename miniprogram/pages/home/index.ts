@@ -47,7 +47,7 @@ Page({
     }
     const id = focusedPerson(family)
     paintBars(themeOf(family),true)
-    if (family.id !== familyId || role !== family.role || id === null || history.some(entry=>family.people[entry.id]?.deleted)) {
+    if (family.id !== familyId || role !== family.role || id === null || (view && family.people[view.id]?.deleted) || history.some(entry=>family.people[entry.id]?.deleted)) {
       familyId = family.id
       role = family.role
       view = null

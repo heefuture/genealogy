@@ -36,7 +36,7 @@
         <view wx:else class="panel sheet">
           <view>涉及 {{plan.links}} 条关系 · {{plan.photos}} 张照片 · {{plan.issues}} 条建议</view>
           <view class="hint">{{selected.kind==='delete'?'解除关系，清除人物资料、照片及关联建议内容，原谱号留空。':'保留匿名关系，隐藏资料、照片和关联建议。'}}</view>
-          <view>归档 {{plan.articles.length}} 篇记忆，关闭相关反馈</view>
+          <view>归档 {{plan.articles.length}} 篇记忆，核对 {{plan.feedback}} 条关联反馈并关闭未处理项</view>
           <view class="hint" wx:for="{{plan.articles}}" wx:key="index">《{{item}}》</view>
           <view class="hint">按姓名或别名匹配，包含历史版本和草稿。删除时还将遮盖命中文字。请核对同名误匹配及其他称谓，有疑问请暂停操作。</view>
           <input type="number" class="input" value="{{typed}}" bindinput="typed" placeholder="输入本次处理的谱号数字" />

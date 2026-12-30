@@ -27,7 +27,7 @@ Page({
     if (!f) return
     const { from, stage } = this.data
     paintBars(themeOf(f))
-    const rows = stage === 'manage' ? relativeRows(f, from) : []
+    const rows = stage === 'manage' ? relativeRows(f, from).filter(r=>!f.people[r.id].hidden) : []
     this.setData({
       valid: true, version: f.version, theme: themeOf(f), target: personRow(f, from),
       existing: rows.slice(0, batch), total: rows.length

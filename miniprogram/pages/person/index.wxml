@@ -12,7 +12,7 @@
       <button wx:if="{{editable}}" class="link" data-mode="edit" bindtap="openEditor">编辑</button>
     </view>
     <view class="panel">
-      <view class="row photo-row">
+      <view wx:if="{{!hidden}}" class="row photo-row">
         <button class="photos-link" bindtap="openPhotos" wx:if="{{photosEnabled}}" aria-label="查看个人照片">照片</button>
         <text wx:else>照片</text>
         <block wx:if="{{photosEnabled}}">
