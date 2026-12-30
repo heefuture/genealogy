@@ -1,4 +1,5 @@
 import { Pool } from 'pg'
+import { photoOptions } from './photos.js'
 import { buildApi } from './api.js'
 import { wechat } from './wechat.js'
 import { connectionOptions, listenOptions } from './config.js'
@@ -9,7 +10,7 @@ async function start() {
   const migrations = readMigrations()
   const pool = new Pool(connectionOptions(process.env, 'api'))
   pool.on('error', () => console.warn('Database connection lost'))
-  const app = buildApi(pool, migrations, wechat(process.env))
+  const app = buildApi(pool, migrations, wechat(process.env), photoOptions(process.env,address.host))
   app.addHook('onClose', async () => pool.end())
   try {
     const url = await app.listen(address)

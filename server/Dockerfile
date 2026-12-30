@@ -13,6 +13,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist/src ./dist/src
 COPY package.json ./
 COPY migrations/ ./migrations/
+RUN mkdir -p /var/lib/genealogy/photos && chown node:node /var/lib/genealogy/photos && chmod 700 /var/lib/genealogy/photos
 USER node
 EXPOSE 3000
 CMD ["node", "dist/src/index.js"]
