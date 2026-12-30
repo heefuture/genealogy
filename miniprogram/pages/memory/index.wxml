@@ -30,6 +30,17 @@
     <button class="btn-primary" bindtap="save" disabled="{{busy}}">保存草稿</button>
     <button class="btn-soft" bindtap="cancel" disabled="{{busy}}">取消</button>
   </block>
+  <block wx:elif="{{mode==='report' && entry}}">
+    <view class="title">纠正或举报</view>
+    <view class="hint">{{name}} · 《{{entry.title}}》 · 第 {{entry.version}} 版</view>
+    <view class="kinds">
+      <button wx:for="{{categories}}" wx:key="*this" bindtap="category" data-category="{{item}}" class="{{category===item?'active':''}}">{{item}}</button>
+    </view>
+    <textarea class="input writing" bindinput="reason" value="{{reason}}" maxlength="160" disabled="{{busy}}" placeholder="说明原因或更正依据，最多 160 字"/>
+    <view class="hint">仅提交给本谱管理员。请勿重复填写敏感个人信息。</view>
+    <button class="btn-primary" bindtap="send" disabled="{{busy}}">提交核实</button>
+    <button class="btn-soft" bindtap="cancel" disabled="{{busy}}">取消</button>
+  </block>
   <block wx:elif="{{entry}}">
     <view class="folio">{{name}} · {{entry.kind}} <text class="tag">{{label}}</text></view>
     <view class="panel paper">
@@ -56,6 +67,7 @@
     <block wx:else>
       <button wx:if="{{editable}}" class="btn-soft" bindtap="edit" disabled="{{busy}}">修订内容</button>
       <button wx:if="{{owner}}" class="btn-soft" bindtap="change" data-op="withdraw" disabled="{{busy}}">撤下这篇内容</button>
+      <button class="btn-soft" bindtap="report" disabled="{{busy}}">纠正或举报</button>
     </block>
   </block>
 </view>

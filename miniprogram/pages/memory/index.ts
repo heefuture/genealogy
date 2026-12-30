@@ -4,7 +4,7 @@ import {MemoryFields,emptyMemory,validateMemory} from '../../core/memory-form'
 import {Entry,Ref,readEntry,labels,letters,target,memory,featured,kinds} from '../../core/memories'
 import {ask} from '../person/helpers'
 
-type Mode='read'|'edit'
+type Mode='read'|'edit'|'report'
 function editableFields(e:Entry):MemoryFields {
   const {kind,title,text,source,year,start,branch,note}=e
   return {kind,title,text,source,year,start,branch,note}
@@ -12,6 +12,7 @@ function editableFields(e:Entry):MemoryFields {
 Page({
   data:{name:'',theme:'paper',entry:null as Entry|null,label:'',letters:[] as ReturnType<typeof letters>,
     editable:false,owner:false,loading:true,busy:false,error:'',notice:'',
+    categories:['内容有误','涉及隐私','其他举报'],category:'内容有误',reason:'',
     mode:'read' as Mode,form:emptyMemory('家训'),kinds,dirty:false},
   family:'',account:'',seq:0,ref:null as Ref|null,retry:'',fromPublished:false,
   onLoad(options){
@@ -84,6 +85,42 @@ Page({
     this.guard(false)
     if(!this.ref)wx.navigateBack({delta:1})
     else this.setData({mode:'read',notice:''})
+  },
+  report(){
+    if(!this.valid()||this.data.busy||this.data.entry?.state!=='published')return
+    this.retry=''
+    this.setData({mode:'report',category:'内容有误',reason:'',notice:''})
+  },
+  reason(e:WechatMiniprogram.Input){
+    if(this.data.busy)return
+    this.retry=''
+    this.guard(true)
+    this.setData({reason:e.detail.value})
+  },
+  category(e:WechatMiniprogram.TouchEvent){
+    const category=e.currentTarget.dataset.category
+    if(this.data.busy||!this.data.categories.includes(category))return
+    this.retry=''
+    this.setData({category})
+  },
+  async send(){
+    const {entry,reason,category,mode,busy}=this.data
+    if(!this.valid()||busy||mode!=='report'||entry?.state!=='published')return
+    if(!reason.trim())return notifyError(Error('请填写原因或更正依据'))
+    const seq=this.seq
+    this.setData({busy:true})
+    try{
+      this.retry ||= requestId()
+      await memory(this.family,'report',{requestId:this.retry,target:target(entry),category,reason})
+      if(!this.live(seq))return
+      this.guard(false)
+      this.setData({mode:'read',reason:'',notice:'已提交给本谱管理员核实。'})
+    }catch(e){
+      if(this.live(seq)){
+        notifyError(e)
+        if((e as {status?:number}).status===410)await this.load()
+      }
+    }finally{if(this.live(seq))this.setData({busy:false})}
   },
   async save(){
     if(!this.valid()||!this.data.editable||this.data.busy||this.data.mode!=='edit')return

@@ -3,7 +3,7 @@
     <view class="grow"><view class="title">{{name}}</view><text class="muted">家族记忆 · 仅本谱可读</text></view>
     <button class="btn-primary" wx:if="{{edit}}" bindtap="create">＋ 记录</button>
   </view>
-  <view class="find">
+  <view class="find" wx:if="{{tab!=='反馈'}}">
     <input class="grow" value="{{q}}" maxlength="60" confirm-type="search" bindinput="input" bindconfirm="find" placeholder="查找原文、支系、来源或年份"/>
     <button wx:if="{{q}}" bindtap="clear" aria-label="清空搜索">×</button>
     <button class="search" bindtap="find">搜索</button>
@@ -13,6 +13,19 @@
   </view>
   <view class="hint" wx:if="{{tab==='草稿'}}">仅作者与管理员可见。内容检查通过后，由管理员确认展示。</view>
   <view class="panel empty" wx:if="{{error}}">{{error}}<button class="btn-soft" bindtap="find">重新读取</button></view>
+  <block wx:elif="{{tab==='反馈'}}">
+    <view wx:if="{{!reports.length && !loading}}" class="panel empty">暂无待核实的反馈</view>
+    <view wx:for="{{reports}}" wx:key="id" class="panel entry">
+      <view class="tagline">{{item.category}} · 第 {{item.version}} 版</view>
+      <view class="heading">{{item.title}}</view>
+      <view>{{item.reason}}</view>
+      <view class="hint" wx:if="{{!item.current}}">该版本已撤下或被新版本替换。</view>
+      <view class="top handling">
+        <button class="btn-soft grow" wx:if="{{item.current}}" data-id="{{item.id}}" bindtap="original">核对原文</button>
+        <button class="btn-primary grow" disabled="{{busy}}" data-id="{{item.id}}" bindtap="resolve">完成核实</button>
+      </view>
+    </view>
+  </block>
   <view wx:elif="{{!loading && !entries.length}}" class="panel empty">
     <view class="seal">忆</view>
     <view>{{q?'未找到相关记录':tab==='草稿'?'还没有草稿':edit?'家里常说的第一句家训是什么？':'家族记忆暂未收录'}}</view>
