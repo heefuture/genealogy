@@ -1,0 +1,48 @@
+{
+  "checks": {
+    "category": false,
+    "privacy": false,
+    "network": false,
+    "wechat": false,
+    "moderation": false,
+    "restore": false,
+    "server": false,
+    "accessibility": false,
+    "alerts": false
+  },
+  "android": {
+    "regular": {
+      "coldMs": null,
+      "hotMs": []
+    },
+    "wide": {
+      "coldMs": null,
+      "hotMs": []
+    }
+  },
+  "iphone": {
+    "regular": {
+      "coldMs": null,
+      "hotMs": []
+    },
+    "wide": {
+      "coldMs": null,
+      "hotMs": []
+    }
+  },
+  "monthlyCny": {
+    "fixed": null,
+    "trafficGB": null,
+    "includedGB": null,
+    "trafficRate": null,
+    "storageGB": null,
+    "storageRate": null,
+    "backupGB": null,
+    "backupRate": null,
+    "textCalls": null,
+    "textPerThousand": null,
+    "photoCalls": null,
+    "photoPerThousand": null,
+    "budget": null
+  }
+}

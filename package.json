@@ -12,6 +12,8 @@
     "server:check": "npm test --prefix server",
     "test:stack": "npm run build --prefix server && tsx --test tests/online.integration.ts",
     "check:all": "npm run check && npm run server:check",
+    "test:phase9": "npm run test:phase8 && npm run test:rehearsal && npm run demo:rehearsal -- --check && npm run readiness",
+    "readiness": "node scripts/readiness.mjs",
     "test:rehearsal": "npm run build --prefix server && tsx --test tests/rehearsal.integration.ts",
     "demo:rehearsal": "npm run demo:photos -- --rehearse",
     "demo:privacy": "npm run demo:photos --",
